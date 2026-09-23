@@ -1,0 +1,21 @@
+{
+  "version": "6.9",
+  "hitCount": 2,
+  "nextCursorMark": "AoIIP-2",
+  "resultList": {
+    "result": [
+      {
+        "id": "29029897",
+        "source": "MED",
+        "pmid": "29029897",
+        "pmcid": "PMC7654321",
+        "doi": "10.1016/J.JACC.2017.09.001",
+        "title": "Tricuspid valve repair outcomes",
+        "authorList": {"author": [{"fullName": "Wang TKM"}, {"fullName": "Griffin BP"}]},
+        "journalInfo": {"journal": {"title": "J Am Coll Cardiol"}},
+        "pubYear": "2017",
+        "abstractText": "Repair improved survival."
+      }
+    ]
+  }
+}

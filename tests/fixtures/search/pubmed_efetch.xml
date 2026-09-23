@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PubmedArticleSet>
+  <PubmedArticle>
+    <MedlineCitation>
+      <PMID>29029897</PMID>
+      <Article>
+        <Journal>
+          <JournalIssue><PubDate><Year>2017</Year></PubDate></JournalIssue>
+          <Title>Journal of Cardiology</Title>
+        </Journal>
+        <ArticleTitle>Tricuspid <i>valve</i> repair outcomes</ArticleTitle>
+        <Abstract><AbstractText>Repair improved survival.</AbstractText></Abstract>
+        <AuthorList>
+          <Author><LastName>Wang</LastName><Initials>TKM</Initials></Author>
+          <Author><LastName>Griffin</LastName><Initials>BP</Initials></Author>
+        </AuthorList>
+      </Article>
+    </MedlineCitation>
+    <PubmedData><ArticleIdList>
+      <ArticleId IdType="pubmed">29029897</ArticleId>
+      <ArticleId IdType="doi">10.1016/J.JACC.2017.09.001</ArticleId>
+      <ArticleId IdType="pmc">PMC7654321</ArticleId>
+    </ArticleIdList></PubmedData>
+  </PubmedArticle>
+  <PubmedArticle>
+    <MedlineCitation>
+      <PMID>30000002</PMID>
+      <Article>
+        <Journal>
+          <JournalIssue><PubDate><MedlineDate>Spring 2019</MedlineDate></PubDate></JournalIssue>
+          <Title>Methods Journal</Title>
+        </Journal>
+        <ArticleTitle>Second result</ArticleTitle>
+        <ELocationID EIdType="doi">10.1000/SECOND</ELocationID>
+        <AuthorList><Author><CollectiveName>Evidence Group</CollectiveName></Author></AuthorList>
+      </Article>
+    </MedlineCitation>
+    <PubmedData><ArticleIdList><ArticleId IdType="pubmed">30000002</ArticleId></ArticleIdList></PubmedData>
+  </PubmedArticle>
+  <PubmedArticle>
+    <MedlineCitation>
+      <PMID>30000003</PMID>
+      <Article>
+        <Journal><JournalIssue><PubDate><Year>2020</Year></PubDate></JournalIssue><Title>Third Journal</Title></Journal>
+        <ArticleTitle>Third result</ArticleTitle>
+      </Article>
+    </MedlineCitation>
+    <PubmedData><ArticleIdList><ArticleId IdType="pubmed">30000003</ArticleId></ArticleIdList></PubmedData>
+  </PubmedArticle>
+</PubmedArticleSet>

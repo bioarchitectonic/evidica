@@ -1,0 +1,3 @@
+# Extra deps for the native-window wrapper (evidica_app.py).
+# On macOS, pywebview uses the built-in WebKit via pyobjc (installed automatically).
+pywebview>=5.0

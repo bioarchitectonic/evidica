@@ -1,0 +1,44 @@
+# Evidica .gitignore (hygiene policy of 2026-09-09/10). Ignore rules do not remove
+# files already tracked and are not a content check: inspect what a commit stages.
+
+# environments and caches
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.DS_Store
+.fuse_hidden*
+.__captest*
+
+# secrets and environment files
+.env
+.env.*
+evidica_settings.json
+
+# runtime and research data: never in the repository
+evidica_work/
+backups/
+vault_pubmed_results/
+zotero_annotations*/
+pdfs/
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite-*
+*.pdf
+*.log
+
+# archives, except the one approved synthetic demo
+*.zip
+!examples/evidence-chain-demo/out/evidence-chain-demo.zip
+
+# internal working material
+_archive/
+_to_delete/
+context/
+architecture/
+*HANDOFF*.md

@@ -1,0 +1,5 @@
+# Test-only dependencies. Install with:
+#   ./.venv/bin/pip install -r requirements-dev.txt
+pytest>=8
+httpx>=0.27          # required by FastAPI's TestClient
+# (reportlab comes from requirements.txt — also used to create test PDF fixtures)

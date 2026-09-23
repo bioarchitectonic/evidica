@@ -1,0 +1,38 @@
+cff-version: 1.2.0
+message: "If you use Evidica, please cite it as below."
+type: software
+title: "Evidica: a local literature-review workspace with claim-level evidence records"
+authors:
+  - family-names: Han
+    given-names: Jeong-Pyo
+    orcid: "https://orcid.org/0009-0002-6155-099X"
+version: 1.2.4
+date-released: "2026-09-22"
+license: MIT
+repository-code: "https://github.com/bioarchitectonic/evidica"
+abstract: >-
+  Evidica is a local literature-review workspace: search across PubMed,
+  OpenAlex and Europe PMC, human triage, citation management, and a manuscript
+  editor in which every claim is tied to the exact source passage a person
+  chose, with that decision kept in a hash-linked event log and exported as an
+  audit package.
+keywords:
+  - literature review
+  - evidence provenance
+  - citation management
+  - reproducibility
+references:
+  - type: report
+    title: "Evidica Evidence Manifest specification, version 0.1"
+    authors:
+      - family-names: Han
+        given-names: Jeong-Pyo
+    doi: 10.5281/zenodo.22482618
+    year: 2026
+  - type: data
+    title: "Evidica Evidence Manifest, version 0.1, real-use example: claim-level evidence record for a tricuspid valve surgery literature review (retrospective anchoring)"
+    authors:
+      - family-names: Han
+        given-names: Jeong-Pyo
+    doi: 10.5281/zenodo.22489230
+    year: 2026

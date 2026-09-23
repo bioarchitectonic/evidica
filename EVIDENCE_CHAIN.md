@@ -1,0 +1,139 @@
+# Evidica — Evidence Chain contract
+
+Introduced in v1.2.0; current as of v1.2.4.
+
+Evidence Chain is a claim-centric provenance layer for the existing plain-text
+Manuscript editor. It does not generate claims or judge scientific truth. It
+preserves the relationship between a human-written claim, the exact source
+passages chosen by a human, the managed manuscript citation, and the human
+review history.
+
+## Durable graph
+
+```text
+Evidence Group
+  └─ accepted claim version (immutable)
+      ├─ saved BM25 passage search run
+      ├─ evidence link + human role/note
+      │   └─ frozen passage/paper/discovery snapshot (immutable)
+      ├─ managed multi-source citation cluster
+      └─ hash-linked human decision events (append-only)
+```
+
+The canonical chain lives in `evidica_manuscripts.db` (schema version 2), not in
+the rebuildable `evidica_index.db` or resettable Library. Existing
+`manuscripts`, `manuscript_references`, `citation_evidence`, and
+`manuscript_sources` rows are not re-keyed or deleted.
+
+New tables:
+
+- `evidence_groups` — current anchor, citation, review, and archive state.
+- `evidence_group_versions` — immutable accepted claim text and anchor context.
+- `passage_search_runs` — persisted `bm25-v1` query and ranked result contract.
+- `evidence_snapshots` — immutable passage, PDF SHA-256, paper, identifier, and
+  compact discovery provenance.
+- `evidence_links` — group membership, human evidence role, note, soft removal.
+- `evidence_events` — append-only, per-Manuscript SHA-256 hash chain.
+
+Opening a pre-v1.2 Manuscript database creates a SQLite backup under
+`evidica_work/backups/` before the additive migration. Legacy
+`citation_evidence` remains visible as **Unassigned Evidence**; Evidica never
+infers a claim relationship from an old citation.
+
+## Anchor and citation rules
+
+A group can only be created from an explicit 8–2,000 character selection. It
+stores the exact text/hash, offsets, 80-character prefix/suffix, Manuscript
+revision, and body hash.
+
+After a Manuscript save:
+
+1. The exact claim at the stored offset remains anchored.
+2. If it moved and occurs exactly once, its current offset is relocated.
+3. No occurrence becomes `anchor_status=missing`.
+4. Multiple occurrences become `anchor_status=ambiguous`.
+5. Missing/ambiguous claims become `Needs review`; no fuzzy or semantic
+   re-anchoring is attempted.
+
+A human resolves drift by selecting the new claim and choosing **Update to
+selection**, which creates a new immutable claim version.
+
+Evidence attachment and citation insertion are one SQLite transaction. The
+server validates that the passage came from a persisted search result for the
+current claim version, freezes it, registers the reference, and edits the
+Manuscript body. Multiple passages from one paper yield one citation token;
+multiple papers form one managed cluster. A cluster is automatically replaced
+only when its exact server-managed text remains at the claim-relative anchor.
+Manual edits produce `Citation sync needed` and are never overwritten. A human
+must select the edited citation and choose **Repair citation**.
+
+## Human review
+
+Evidence roles are:
+
+- Direct support
+- Background
+- Methodological support
+- Contrasting evidence
+- Limitation
+- Definition
+- Unclassified
+
+`Reviewed` requires an anchored claim, a normal managed citation, at least one
+evidence link, no `Unclassified` links, and current source-file hashes. Claim,
+role/note, evidence, source bytes, citation, or claim-version changes invalidate
+or block review.
+
+Settings stores a local actor name plus one role (`Author`, `Coauthor`,
+`Reviewer`, `Curator`). This is an audit label only; v1.2 adds no login,
+identity verification, team authorization, or cloud synchronization.
+
+Each meaningful action stores canonical event JSON and:
+
+```text
+event_hash = SHA256(previous_event_hash + canonical_event_json)
+```
+
+SQLite triggers reject event UPDATE/DELETE. The verifier recomputes the chain.
+This is **tamper-evident**, not tamper-proof: a privileged person with database
+access could replace the database or rewrite triggers and hashes.
+
+## Public API
+
+- `GET/POST /api/manuscript/evidence-groups`
+- `GET/PATCH /api/manuscript/evidence-groups/{group_id}`
+- `POST /api/manuscript/evidence-groups/{group_id}/reanchor`
+- `POST /api/manuscript/evidence-groups/{group_id}/search`
+- `POST /api/manuscript/evidence-groups/{group_id}/evidence`
+- `PATCH/DELETE /api/manuscript/evidence-groups/{group_id}/evidence/{link_id}`
+- `POST /api/manuscript/evidence-groups/{group_id}/citation/repair`
+- `POST /api/manuscript/evidence-groups/{group_id}/review`
+- `GET /api/manuscript/evidence-chain/verify`
+- `GET /api/manuscript/evidence-chain/export`
+
+Every mutating request includes the expected Manuscript `revision`. A stale
+revision returns HTTP 409 with the current draft. Claim drift, source drift,
+stale passage-search results, and manual citation edits also return HTTP 409
+instead of silently guessing or overwriting.
+
+`export` defaults to a ZIP and also accepts `format=json|markdown|pdf`. The ZIP
+contains:
+
+- `evidence-chain.json`
+- `evidence-chain.md`
+- `evidence-chain.pdf`
+- `manifest.sha256`
+
+The PDF uses bundled Noto Sans KR under SIL OFL 1.1. Exports include claims,
+statuses, exact quotes, roles, notes, actor labels, pages/citations, compact
+search/dedup provenance, and event history. They exclude provider raw payloads,
+source PDFs, page images, API credentials, and secrets. Draft or warning-state
+exports are allowed but marked `verification_status: incomplete`.
+
+## Explicit v1.2 boundaries
+
+- Plain `<textarea>` editor remains; no rich-text editor migration.
+- Local BM25 remains; no embeddings, LLM role assignment, or entailment score.
+- One `main` Manuscript is exposed in the UI; schema/API remain Manuscript-scoped.
+- No team auth, remote sync, truth score, automatic evidence-quality judgment,
+  or provider ranking fusion.

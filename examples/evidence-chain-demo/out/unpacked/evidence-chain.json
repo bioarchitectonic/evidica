@@ -1,0 +1,1177 @@
+{
+  "format": "evidica-evidence-chain-v1",
+  "generated_at": 1787081783.5975382,
+  "verification_status": "incomplete",
+  "incomplete_groups": [
+    "eg_0fa60cd0cb52465bb1c986465fde23b8",
+    "eg_41178e60525f42ccaef7c094734d84dc"
+  ],
+  "manuscript": {
+    "id": "main",
+    "title": "Hand hygiene adherence interventions — SYNTHETIC demo review",
+    "body": "Electronic monitoring with unit-level feedback increases hand hygiene adherence in intensive care. (Example et al., 2024; Example & Sample, 2025; Example et al., 2022) Education-only programmes rarely sustain adherence beyond six months. (Example et al., 2022) Direct observation audits overestimate baseline adherence. (Example & Sample, 2021) Throughout this review, opportunities are counted per the 2020 synthetic consensus rules. (Example, 2020)",
+    "citation_style": "apa",
+    "revision": 8,
+    "created_at": 1787081783.432418,
+    "updated_at": 1787081783.5817971
+  },
+  "groups": [
+    {
+      "id": "eg_d3417c67629749638001c17ea3c05803",
+      "manuscript_id": "main",
+      "label": "Monitoring + feedback claim",
+      "current_version": 1,
+      "status": "reviewed",
+      "anchor_status": "anchored",
+      "anchor_start": 0,
+      "anchor_end": 98,
+      "citation_status": "normal",
+      "citation_start": 98,
+      "citation_end": 167,
+      "citation_text": " (Example et al., 2024; Example & Sample, 2025; Example et al., 2022)",
+      "citation_body_revision": 8,
+      "review_basis_hash": "5e5a2d2aca41dca935b1b4a2b037e6d6aadded0611bf8931cd7909a8cfd5ba97",
+      "reviewed_at": 1787081783.4880211,
+      "reviewed_by": "A. Researcher",
+      "archived_at": null,
+      "created_at": 1787081783.4425828,
+      "updated_at": 1787081783.5817971,
+      "claim": {
+        "id": 1,
+        "group_id": "eg_d3417c67629749638001c17ea3c05803",
+        "version_number": 1,
+        "claim_text": "Electronic monitoring with unit-level feedback increases hand hygiene adherence in intensive care.",
+        "claim_hash": "d25c30eaea4aa9c1c2d33524fe5dca489100ef5530029f972f34baeb486ae195",
+        "anchor_start": 0,
+        "anchor_end": 98,
+        "anchor_prefix": "",
+        "anchor_suffix": " Education-only programmes rarely sustain adherence beyond six months. Direct ob",
+        "manuscript_revision": 1,
+        "body_hash": "8362ba650b59185f497d011c20f8d7a007ea60f2b31e54c986a4100541acc1ef",
+        "reason": "created",
+        "actor_name": "A. Researcher",
+        "actor_role": "Author",
+        "created_at": 1787081783.4425828
+      },
+      "evidence": [
+        {
+          "id": "eln_c236f5f0359e4f35a9a6c9cbe91e02dd",
+          "group_id": "eg_d3417c67629749638001c17ea3c05803",
+          "snapshot_id": "esn_f1df17265ab14762af06406c97e77c25",
+          "evidence_role": "Direct support",
+          "note": "Synthetic cluster RCT; OR 2.1 (1.6-2.8).",
+          "added_by": "A. Researcher",
+          "added_role": "Author",
+          "created_at": 1787081783.455133,
+          "updated_at": 1787081783.455133,
+          "removed_at": null,
+          "source_id": "90000001",
+          "passage_id": 2,
+          "document_sha256": "9ae371ca9996e8989eac88fb075b4ca771e246d26f2f994ec17a643863196133",
+          "page_width": 612.0,
+          "page_height": 792.0,
+          "passage_search_run_id": "psr_1824df6eaa974c8a966acd92e79f344e",
+          "search_rank": 1,
+          "search_score": 1.0,
+          "actor_name": "A. Researcher",
+          "actor_role": "Author",
+          "quote": "A fabricated cluster randomized trial of electronic monitoring with unit-level feedback. Adherence rose from 61% to 78% (odds ratio 2.1, 95% CI 1.6 to 2.8).",
+          "page": 1,
+          "section": "Abstract",
+          "boxes": [
+            {
+              "bottom": 112.07,
+              "top": 102.07,
+              "x0": 72.0,
+              "x1": 447.14
+            },
+            {
+              "bottom": 126.07,
+              "top": 116.07,
+              "x0": 72.0,
+              "x1": 377.71
+            }
+          ],
+          "paper": {
+            "authors": "Example A, Sample B, Placeholder C",
+            "canonical_pmid": null,
+            "doi": "10.5555/synth.0001",
+            "journal": "Journal of Synthetic Hospital Epidemiology",
+            "pmid": "90000001",
+            "source_id": null,
+            "source_kind": null,
+            "title": "Electronic monitoring of hand hygiene adherence in intensive care: a cluster randomized trial (SYNTHETIC)",
+            "year": 2024
+          },
+          "identifiers": [
+            {
+              "created_at": 1787081783.2927215,
+              "id": 1,
+              "is_primary": true,
+              "normalized_value": "90000001",
+              "paper_id": "90000001",
+              "provider": "pubmed",
+              "raw_value": "90000001",
+              "scheme": "pmid",
+              "updated_at": 1787081783.2927215,
+              "value": "90000001"
+            },
+            {
+              "created_at": 1787081783.2927985,
+              "id": 2,
+              "is_primary": false,
+              "normalized_value": "10.5555/synth.0001",
+              "paper_id": "90000001",
+              "provider": null,
+              "raw_value": "10.5555/synth.0001",
+              "scheme": "doi",
+              "updated_at": 1787081783.2927985,
+              "value": "10.5555/synth.0001"
+            }
+          ],
+          "provenance": [
+            {
+              "origin": "library_without_search_run",
+              "source_id": "90000001"
+            }
+          ],
+          "source_status": "current"
+        },
+        {
+          "id": "eln_b5dfe4b2af68470395f0e23434192410",
+          "group_id": "eg_d3417c67629749638001c17ea3c05803",
+          "snapshot_id": "esn_4f445ef9b31d487090a5d3216c0ed86c",
+          "evidence_role": "Direct support",
+          "note": "Synthetic stepped-wedge; dashboards +6 points.",
+          "added_by": "A. Researcher",
+          "added_role": "Author",
+          "created_at": 1787081783.4686325,
+          "updated_at": 1787081783.4686325,
+          "removed_at": null,
+          "source_id": "90000006",
+          "passage_id": 21,
+          "document_sha256": "1b8378bf46eb88f02808953f8f050c1271c86c8d018c5f2523899676fdcb680a",
+          "page_width": 612.0,
+          "page_height": 792.0,
+          "passage_search_run_id": "psr_e023a8b0f15f4624ba3182e86c23c95a",
+          "search_rank": 3,
+          "search_score": 0.881614,
+          "actor_name": "A. Researcher",
+          "actor_role": "Author",
+          "quote": "Ward feedback dashboards showing unit-level adherence added six percentage points over electronic monitoring alone. The effect persisted across every step of the synthetic wedge.",
+          "page": 2,
+          "section": "Results",
+          "boxes": [
+            {
+              "bottom": 78.07,
+              "top": 68.07,
+              "x0": 72.0,
+              "x1": 476.64
+            },
+            {
+              "bottom": 92.07,
+              "top": 82.07,
+              "x0": 72.0,
+              "x1": 194.27
+            },
+            {
+              "bottom": 114.07,
+              "top": 104.07,
+              "x0": 72.0,
+              "x1": 346.02
+            }
+          ],
+          "paper": {
+            "authors": "Example L, Sample M",
+            "canonical_pmid": null,
+            "doi": "10.5555/synth.0006",
+            "journal": "Journal of Synthetic Hospital Epidemiology",
+            "pmid": "90000006",
+            "source_id": null,
+            "source_kind": null,
+            "title": "Feedback dashboards and unit-level adherence: a stepped-wedge trial (SYNTHETIC)",
+            "year": 2025
+          },
+          "identifiers": [
+            {
+              "created_at": 1787081783.4108584,
+              "id": 11,
+              "is_primary": true,
+              "normalized_value": "90000006",
+              "paper_id": "90000006",
+              "provider": "pubmed",
+              "raw_value": "90000006",
+              "scheme": "pmid",
+              "updated_at": 1787081783.4108584,
+              "value": "90000006"
+            },
+            {
+              "created_at": 1787081783.410887,
+              "id": 12,
+              "is_primary": false,
+              "normalized_value": "10.5555/synth.0006",
+              "paper_id": "90000006",
+              "provider": null,
+              "raw_value": "10.5555/synth.0006",
+              "scheme": "doi",
+              "updated_at": 1787081783.410887,
+              "value": "10.5555/synth.0006"
+            }
+          ],
+          "provenance": [
+            {
+              "origin": "library_without_search_run",
+              "source_id": "90000006"
+            }
+          ],
+          "source_status": "current"
+        },
+        {
+          "id": "eln_963d2b7d74a845d0938775b27df71f3f",
+          "group_id": "eg_d3417c67629749638001c17ea3c05803",
+          "snapshot_id": "esn_b66641238aa944ef9de263a314f41a02",
+          "evidence_role": "Contrasting evidence",
+          "note": "Education-only pooled effect small and unstable — the effect is not from awareness alone.",
+          "added_by": "A. Researcher",
+          "added_role": "Author",
+          "created_at": 1787081783.4819627,
+          "updated_at": 1787081783.4819627,
+          "removed_at": null,
+          "source_id": "90000003",
+          "passage_id": 11,
+          "document_sha256": "13aa8ae3a4bbad0f918ea7dd48bb61469dd6c3d98fad06c1b1a54714d5b2d93f",
+          "page_width": 612.0,
+          "page_height": 792.0,
+          "passage_search_run_id": "psr_4c6e0f8e4d1b4705b99c902771da0312",
+          "search_rank": 5,
+          "search_score": 0.254495,
+          "actor_name": "A. Researcher",
+          "actor_role": "Author",
+          "quote": "Education-only interventions rarely sustained hand hygiene adherence without an environmental or feedback component.",
+          "page": 3,
+          "section": "Discussion",
+          "boxes": [
+            {
+              "bottom": 78.07,
+              "top": 68.07,
+              "x0": 72.0,
+              "x1": 432.18
+            },
+            {
+              "bottom": 92.07,
+              "top": 82.07,
+              "x0": 72.0,
+              "x1": 244.86
+            }
+          ],
+          "paper": {
+            "authors": "Example F, Sample G, Placeholder H",
+            "canonical_pmid": null,
+            "doi": "10.5555/synth.0003",
+            "journal": "Synthetic Review Archive",
+            "pmid": "90000003",
+            "source_id": null,
+            "source_kind": null,
+            "title": "Education-only programmes and hand hygiene adherence: a synthetic systematic review and meta-analysis (SYNTHETIC)",
+            "year": 2022
+          },
+          "identifiers": [
+            {
+              "created_at": 1787081783.3428738,
+              "id": 5,
+              "is_primary": true,
+              "normalized_value": "90000003",
+              "paper_id": "90000003",
+              "provider": "pubmed",
+              "raw_value": "90000003",
+              "scheme": "pmid",
+              "updated_at": 1787081783.3428738,
+              "value": "90000003"
+            },
+            {
+              "created_at": 1787081783.3429005,
+              "id": 6,
+              "is_primary": false,
+              "normalized_value": "10.5555/synth.0003",
+              "paper_id": "90000003",
+              "provider": null,
+              "raw_value": "10.5555/synth.0003",
+              "scheme": "doi",
+              "updated_at": 1787081783.3429005,
+              "value": "10.5555/synth.0003"
+            }
+          ],
+          "provenance": [
+            {
+              "origin": "library_without_search_run",
+              "source_id": "90000003"
+            }
+          ],
+          "source_status": "current"
+        }
+      ],
+      "review_blockers": [],
+      "effective_status": "reviewed",
+      "reviewable": true
+    },
+    {
+      "id": "eg_ec0b8b63ee674da3a49f7ad753099518",
+      "manuscript_id": "main",
+      "label": "Education-only decay claim",
+      "current_version": 1,
+      "status": "reviewed",
+      "anchor_status": "anchored",
+      "anchor_start": 168,
+      "anchor_end": 237,
+      "citation_status": "normal",
+      "citation_start": 237,
+      "citation_end": 260,
+      "citation_text": " (Example et al., 2022)",
+      "citation_body_revision": 8,
+      "review_basis_hash": "1473406ea074d91d3bb63e398bef574b31d41192d120203d39808f7fb30be38b",
+      "reviewed_at": 1787081783.5129647,
+      "reviewed_by": "A. Researcher",
+      "archived_at": null,
+      "created_at": 1787081783.494395,
+      "updated_at": 1787081783.5817971,
+      "claim": {
+        "id": 2,
+        "group_id": "eg_ec0b8b63ee674da3a49f7ad753099518",
+        "version_number": 1,
+        "claim_text": "Education-only programmes rarely sustain adherence beyond six months.",
+        "claim_hash": "eeb99644ca742d73935f33ffffae996c5f3640c3597c3f5506e6b2d61917c07d",
+        "anchor_start": 168,
+        "anchor_end": 237,
+        "anchor_prefix": "sive care. (Example et al., 2024; Example & Sample, 2025; Example et al., 2022) ",
+        "anchor_suffix": " Direct observation audits overestimate baseline adherence. Throughout this revi",
+        "manuscript_revision": 4,
+        "body_hash": "2a52738aaadb2c0bbce351bdfea407fada0714de3f15afef45371f9dc2003a2b",
+        "reason": "created",
+        "actor_name": "A. Researcher",
+        "actor_role": "Author",
+        "created_at": 1787081783.494395
+      },
+      "evidence": [
+        {
+          "id": "eln_3d3c2e293b694de894aa0a69738f23c3",
+          "group_id": "eg_ec0b8b63ee674da3a49f7ad753099518",
+          "snapshot_id": "esn_9ce5456163314f7cb63f42614a62eae0",
+          "evidence_role": "Direct support",
+          "note": "Decay to baseline within six months in 9/11 synthetic trials.",
+          "added_by": "A. Researcher",
+          "added_role": "Author",
+          "created_at": 1787081783.5072975,
+          "updated_at": 1787081783.5072975,
+          "removed_at": null,
+          "source_id": "90000003",
+          "passage_id": 10,
+          "document_sha256": "13aa8ae3a4bbad0f918ea7dd48bb61469dd6c3d98fad06c1b1a54714d5b2d93f",
+          "page_width": 612.0,
+          "page_height": 792.0,
+          "passage_search_run_id": "psr_be9a27b48df94ccaa4f6244646961486",
+          "search_rank": 1,
+          "search_score": 0.946667,
+          "actor_name": "A. Researcher",
+          "actor_role": "Author",
+          "quote": "The pooled odds ratio for education-only programmes was 1.3 with substantial heterogeneity, I2 of 74 percent. Adherence gains from education alone decayed toward baseline within six months in nine of eleven synthetic trials.",
+          "page": 2,
+          "section": "Results",
+          "boxes": [
+            {
+              "bottom": 78.07,
+              "top": 68.07,
+              "x0": 72.0,
+              "x1": 484.41
+            },
+            {
+              "bottom": 92.07,
+              "top": 82.07,
+              "x0": 72.0,
+              "x1": 144.27
+            },
+            {
+              "bottom": 114.07,
+              "top": 104.07,
+              "x0": 72.0,
+              "x1": 478.86
+            },
+            {
+              "bottom": 128.07,
+              "top": 118.07,
+              "x0": 72.0,
+              "x1": 170.37
+            }
+          ],
+          "paper": {
+            "authors": "Example F, Sample G, Placeholder H",
+            "canonical_pmid": null,
+            "doi": "10.5555/synth.0003",
+            "journal": "Synthetic Review Archive",
+            "pmid": "90000003",
+            "source_id": null,
+            "source_kind": null,
+            "title": "Education-only programmes and hand hygiene adherence: a synthetic systematic review and meta-analysis (SYNTHETIC)",
+            "year": 2022
+          },
+          "identifiers": [
+            {
+              "created_at": 1787081783.3428738,
+              "id": 5,
+              "is_primary": true,
+              "normalized_value": "90000003",
+              "paper_id": "90000003",
+              "provider": "pubmed",
+              "raw_value": "90000003",
+              "scheme": "pmid",
+              "updated_at": 1787081783.3428738,
+              "value": "90000003"
+            },
+            {
+              "created_at": 1787081783.3429005,
+              "id": 6,
+              "is_primary": false,
+              "normalized_value": "10.5555/synth.0003",
+              "paper_id": "90000003",
+              "provider": null,
+              "raw_value": "10.5555/synth.0003",
+              "scheme": "doi",
+              "updated_at": 1787081783.3429005,
+              "value": "10.5555/synth.0003"
+            }
+          ],
+          "provenance": [
+            {
+              "origin": "library_without_search_run",
+              "source_id": "90000003"
+            }
+          ],
+          "source_status": "current"
+        }
+      ],
+      "review_blockers": [],
+      "effective_status": "reviewed",
+      "reviewable": true
+    },
+    {
+      "id": "eg_0fa60cd0cb52465bb1c986465fde23b8",
+      "manuscript_id": "main",
+      "label": "Audit overestimation claim",
+      "current_version": 1,
+      "status": "draft",
+      "anchor_status": "anchored",
+      "anchor_start": 261,
+      "anchor_end": 319,
+      "citation_status": "normal",
+      "citation_start": 319,
+      "citation_end": 344,
+      "citation_text": " (Example & Sample, 2021)",
+      "citation_body_revision": 8,
+      "review_basis_hash": null,
+      "reviewed_at": null,
+      "reviewed_by": null,
+      "archived_at": null,
+      "created_at": 1787081783.519068,
+      "updated_at": 1787081783.5817971,
+      "claim": {
+        "id": 3,
+        "group_id": "eg_0fa60cd0cb52465bb1c986465fde23b8",
+        "version_number": 1,
+        "claim_text": "Direct observation audits overestimate baseline adherence.",
+        "claim_hash": "0ff3517cf46437931324a9f82770e1177bb7ca1f1bafcd1e49856541b7675d21",
+        "anchor_start": 261,
+        "anchor_end": 319,
+        "anchor_prefix": "y programmes rarely sustain adherence beyond six months. (Example et al., 2022) ",
+        "anchor_suffix": " Throughout this review, an adherence opportunity follows the WHO five moments d",
+        "manuscript_revision": 5,
+        "body_hash": "197eb6f12fdd77026604520891c9ca0aebb65afd0e4062547e1caaff3a1da0f5",
+        "reason": "created",
+        "actor_name": "A. Researcher",
+        "actor_role": "Author",
+        "created_at": 1787081783.519068
+      },
+      "evidence": [
+        {
+          "id": "eln_863dd99ebd264c6dae4d59f2cf6de60a",
+          "group_id": "eg_0fa60cd0cb52465bb1c986465fde23b8",
+          "snapshot_id": "esn_b4584322373b47fba2ba1875046e0712",
+          "evidence_role": "Direct support",
+          "note": "Overt vs covert gap of 17 points in the synthetic comparison.",
+          "added_by": "A. Researcher",
+          "added_role": "Author",
+          "created_at": 1787081783.5403996,
+          "updated_at": 1787081783.5403996,
+          "removed_at": null,
+          "source_id": "90000004",
+          "passage_id": 13,
+          "document_sha256": "b0c1a942d07349ac7d26d9e3d573a55dbf2b41603c59c83068c4bfa4b48ef8dd",
+          "page_width": 612.0,
+          "page_height": 792.0,
+          "passage_search_run_id": "psr_5cc6960ce74c43dea437265efc6df761",
+          "search_rank": 1,
+          "search_score": 1.0,
+          "actor_name": "A. Researcher",
+          "actor_role": "Author",
+          "quote": "A fabricated comparison of overt and covert observation. Overt audits overestimated adherence by 17 percentage points.",
+          "page": 1,
+          "section": "Abstract",
+          "boxes": [
+            {
+              "bottom": 112.07,
+              "top": 102.07,
+              "x0": 72.0,
+              "x1": 444.94
+            },
+            {
+              "bottom": 126.07,
+              "top": 116.07,
+              "x0": 72.0,
+              "x1": 231.54
+            }
+          ],
+          "paper": {
+            "authors": "Example I, Sample J",
+            "canonical_pmid": null,
+            "doi": "10.5555/synth.0004",
+            "journal": "Synthetic Methods in Epidemiology",
+            "pmid": "90000004",
+            "source_id": null,
+            "source_kind": null,
+            "title": "Observer effects in direct hand hygiene audits: quantifying the Hawthorne effect (SYNTHETIC)",
+            "year": 2021
+          },
+          "identifiers": [
+            {
+              "created_at": 1787081783.3691604,
+              "id": 7,
+              "is_primary": true,
+              "normalized_value": "90000004",
+              "paper_id": "90000004",
+              "provider": "pubmed",
+              "raw_value": "90000004",
+              "scheme": "pmid",
+              "updated_at": 1787081783.3691604,
+              "value": "90000004"
+            },
+            {
+              "created_at": 1787081783.3691869,
+              "id": 8,
+              "is_primary": false,
+              "normalized_value": "10.5555/synth.0004",
+              "paper_id": "90000004",
+              "provider": null,
+              "raw_value": "10.5555/synth.0004",
+              "scheme": "doi",
+              "updated_at": 1787081783.3691869,
+              "value": "10.5555/synth.0004"
+            }
+          ],
+          "provenance": [
+            {
+              "origin": "library_without_search_run",
+              "source_id": "90000004"
+            }
+          ],
+          "source_status": "current"
+        },
+        {
+          "id": "eln_b984ebde43e247bca1a85e248d49d679",
+          "group_id": "eg_0fa60cd0cb52465bb1c986465fde23b8",
+          "snapshot_id": "esn_d70bb32c09294b29be8219c22610b2ef",
+          "evidence_role": "Limitation",
+          "note": "Single synthetic setting; first-week effect largest.",
+          "added_by": "A. Researcher",
+          "added_role": "Author",
+          "created_at": 1787081783.5529222,
+          "updated_at": 1787081783.5529222,
+          "removed_at": null,
+          "source_id": "90000004",
+          "passage_id": 15,
+          "document_sha256": "b0c1a942d07349ac7d26d9e3d573a55dbf2b41603c59c83068c4bfa4b48ef8dd",
+          "page_width": 612.0,
+          "page_height": 792.0,
+          "passage_search_run_id": "psr_c6ac4c11e2264dfe823962ac80589c8e",
+          "search_rank": 1,
+          "search_score": 0.893333,
+          "actor_name": "A. Researcher",
+          "actor_role": "Author",
+          "quote": "The Hawthorne effect was largest during the first audit week, and the synthetic comparison covered a single setting only.",
+          "page": 3,
+          "section": "Limitations",
+          "boxes": [
+            {
+              "bottom": 78.07,
+              "top": 68.07,
+              "x0": 72.0,
+              "x1": 473.29
+            },
+            {
+              "bottom": 92.07,
+              "top": 82.07,
+              "x0": 72.0,
+              "x1": 200.95
+            }
+          ],
+          "paper": {
+            "authors": "Example I, Sample J",
+            "canonical_pmid": null,
+            "doi": "10.5555/synth.0004",
+            "journal": "Synthetic Methods in Epidemiology",
+            "pmid": "90000004",
+            "source_id": null,
+            "source_kind": null,
+            "title": "Observer effects in direct hand hygiene audits: quantifying the Hawthorne effect (SYNTHETIC)",
+            "year": 2021
+          },
+          "identifiers": [
+            {
+              "created_at": 1787081783.3691604,
+              "id": 7,
+              "is_primary": true,
+              "normalized_value": "90000004",
+              "paper_id": "90000004",
+              "provider": "pubmed",
+              "raw_value": "90000004",
+              "scheme": "pmid",
+              "updated_at": 1787081783.3691604,
+              "value": "90000004"
+            },
+            {
+              "created_at": 1787081783.3691869,
+              "id": 8,
+              "is_primary": false,
+              "normalized_value": "10.5555/synth.0004",
+              "paper_id": "90000004",
+              "provider": null,
+              "raw_value": "10.5555/synth.0004",
+              "scheme": "doi",
+              "updated_at": 1787081783.3691869,
+              "value": "10.5555/synth.0004"
+            }
+          ],
+          "provenance": [
+            {
+              "origin": "library_without_search_run",
+              "source_id": "90000004"
+            }
+          ],
+          "source_status": "current"
+        }
+      ],
+      "review_blockers": [],
+      "effective_status": "draft",
+      "reviewable": true
+    },
+    {
+      "id": "eg_41178e60525f42ccaef7c094734d84dc",
+      "manuscript_id": "main",
+      "label": "Opportunity definition claim",
+      "current_version": 1,
+      "status": "needs_review",
+      "anchor_status": "missing",
+      "anchor_start": 345,
+      "anchor_end": 434,
+      "citation_status": "normal",
+      "citation_start": 434,
+      "citation_end": 450,
+      "citation_text": " (Example, 2020)",
+      "citation_body_revision": 8,
+      "review_basis_hash": null,
+      "reviewed_at": null,
+      "reviewed_by": null,
+      "archived_at": null,
+      "created_at": 1787081783.5612028,
+      "updated_at": 1787081783.5817971,
+      "claim": {
+        "id": 4,
+        "group_id": "eg_41178e60525f42ccaef7c094734d84dc",
+        "version_number": 1,
+        "claim_text": "Throughout this review, an adherence opportunity follows the WHO five moments definition.",
+        "claim_hash": "4ea61191c0a712401fc21b5c601c455bcde1424609f38980eed264ec882a649a",
+        "anchor_start": 345,
+        "anchor_end": 434,
+        "anchor_prefix": "ct observation audits overestimate baseline adherence. (Example & Sample, 2021) ",
+        "anchor_suffix": "",
+        "manuscript_revision": 6,
+        "body_hash": "ca2e2ef2c7f5f48ba68bf07f65da9cc145617c6a6148b360ad1525c91dd8b907",
+        "reason": "created",
+        "actor_name": "A. Researcher",
+        "actor_role": "Author",
+        "created_at": 1787081783.5612028
+      },
+      "evidence": [
+        {
+          "id": "eln_c77cea25d1cf4e0a98d3729727ab2247",
+          "group_id": "eg_41178e60525f42ccaef7c094734d84dc",
+          "snapshot_id": "esn_25627e30dd824219a1572d9b9e1c7290",
+          "evidence_role": "Definition",
+          "note": "Counting rule: once per moment per patient contact.",
+          "added_by": "A. Researcher",
+          "added_role": "Author",
+          "created_at": 1787081783.57441,
+          "updated_at": 1787081783.57441,
+          "removed_at": null,
+          "source_id": "90000005",
+          "passage_id": 17,
+          "document_sha256": "0986f6734a08047b8ca86d5ab627361f9183b29360dc362ba58d8792b24e81f9",
+          "page_width": 612.0,
+          "page_height": 792.0,
+          "passage_search_run_id": "psr_f497c54c02034a7b8da9ada197bfc7a0",
+          "search_rank": 1,
+          "search_score": 0.96,
+          "actor_name": "A. Researcher",
+          "actor_role": "Author",
+          "quote": "A fabricated definitional paper. An opportunity is any of the five WHO moments requiring hand hygiene, counted once per moment.",
+          "page": 1,
+          "section": "Abstract",
+          "boxes": [
+            {
+              "bottom": 112.07,
+              "top": 102.07,
+              "x0": 72.0,
+              "x1": 462.17
+            },
+            {
+              "bottom": 126.07,
+              "top": 116.07,
+              "x0": 72.0,
+              "x1": 256.55
+            }
+          ],
+          "paper": {
+            "authors": "Example K",
+            "canonical_pmid": null,
+            "doi": "10.5555/synth.0005",
+            "journal": "Synthetic Guidelines Review",
+            "pmid": "90000005",
+            "source_id": null,
+            "source_kind": null,
+            "title": "Defining the hand hygiene opportunity: the WHO five moments framework in practice (SYNTHETIC)",
+            "year": 2020
+          },
+          "identifiers": [
+            {
+              "created_at": 1787081783.3900664,
+              "id": 9,
+              "is_primary": true,
+              "normalized_value": "90000005",
+              "paper_id": "90000005",
+              "provider": "pubmed",
+              "raw_value": "90000005",
+              "scheme": "pmid",
+              "updated_at": 1787081783.3900664,
+              "value": "90000005"
+            },
+            {
+              "created_at": 1787081783.3900898,
+              "id": 10,
+              "is_primary": false,
+              "normalized_value": "10.5555/synth.0005",
+              "paper_id": "90000005",
+              "provider": null,
+              "raw_value": "10.5555/synth.0005",
+              "scheme": "doi",
+              "updated_at": 1787081783.3900898,
+              "value": "10.5555/synth.0005"
+            }
+          ],
+          "provenance": [
+            {
+              "origin": "library_without_search_run",
+              "source_id": "90000005"
+            }
+          ],
+          "source_status": "current"
+        }
+      ],
+      "review_blockers": [
+        "anchor_missing"
+      ],
+      "effective_status": "needs_review",
+      "reviewable": false
+    }
+  ],
+  "unassigned_evidence": [
+    {
+      "id": 8,
+      "manuscript_id": "main",
+      "passage_id": 6,
+      "document_sha256": "6db37f6098f401ca6b2bd31bc571a25e4663a515bfa0f2defaaa3eac98eed484",
+      "created_at": 1787081783.5893023,
+      "source_id": "90000002",
+      "quote": "A fabricated interrupted time series on dispenser placement. Point-of-care placement produced an immediate level change in adherence.",
+      "page": 1,
+      "section": "Abstract",
+      "boxes": [
+        {
+          "x0": 72.0,
+          "top": 102.07,
+          "x1": 447.71,
+          "bottom": 112.07
+        },
+        {
+          "x0": 72.0,
+          "top": 116.07,
+          "x1": 298.78,
+          "bottom": 126.07
+        }
+      ],
+      "origin": "legacy_citation"
+    }
+  ],
+  "events": [
+    {
+      "id": "evt_662d47c1b73642feb2b74b556030cb3b",
+      "manuscript_id": "main",
+      "group_id": "eg_d3417c67629749638001c17ea3c05803",
+      "event_type": "group_created",
+      "actor_name": "A. Researcher",
+      "actor_role": "Author",
+      "previous_event_hash": "",
+      "event_hash": "eb6f6284549805f57a5bad4b0cdc59b863a557cecac842eb5e290fd60ce0f279",
+      "created_at": 1787081783.4425828,
+      "event": {
+        "actor_name": "A. Researcher",
+        "actor_role": "Author",
+        "created_at": 1787081783.4425828,
+        "event_type": "group_created",
+        "group_id": "eg_d3417c67629749638001c17ea3c05803",
+        "id": "evt_662d47c1b73642feb2b74b556030cb3b",
+        "manuscript_id": "main",
+        "payload": {
+          "anchor_end": 98,
+          "anchor_start": 0,
+          "claim_hash": "d25c30eaea4aa9c1c2d33524fe5dca489100ef5530029f972f34baeb486ae195",
+          "version": 1
+        }
+      }
+    },
+    {
+      "id": "evt_c597393e36bc4f33b273e00e69eaaf4c",
+      "manuscript_id": "main",
+      "group_id": "eg_d3417c67629749638001c17ea3c05803",
+      "event_type": "evidence_added",
+      "actor_name": "A. Researcher",
+      "actor_role": "Author",
+      "previous_event_hash": "eb6f6284549805f57a5bad4b0cdc59b863a557cecac842eb5e290fd60ce0f279",
+      "event_hash": "587f028f7b9e4d79b9badc489c4bd395514c49a022374d0610cbe06b13b8e44b",
+      "created_at": 1787081783.455133,
+      "event": {
+        "actor_name": "A. Researcher",
+        "actor_role": "Author",
+        "created_at": 1787081783.455133,
+        "event_type": "evidence_added",
+        "group_id": "eg_d3417c67629749638001c17ea3c05803",
+        "id": "evt_c597393e36bc4f33b273e00e69eaaf4c",
+        "manuscript_id": "main",
+        "payload": {
+          "citation_source_id": "90000001",
+          "evidence_role": "Direct support",
+          "link_id": "eln_c236f5f0359e4f35a9a6c9cbe91e02dd",
+          "passage_id": 2,
+          "snapshot_id": "esn_f1df17265ab14762af06406c97e77c25",
+          "source_id": "90000001"
+        }
+      }
+    },
+    {
+      "id": "evt_05dd94ba2a6a46c6a619a83c03eadf66",
+      "manuscript_id": "main",
+      "group_id": "eg_d3417c67629749638001c17ea3c05803",
+      "event_type": "evidence_added",
+      "actor_name": "A. Researcher",
+      "actor_role": "Author",
+      "previous_event_hash": "587f028f7b9e4d79b9badc489c4bd395514c49a022374d0610cbe06b13b8e44b",
+      "event_hash": "bae040203f64ea8e56fcbba67faf7fdaac3b86739d7e4c49b02bc57f89897e6b",
+      "created_at": 1787081783.4686325,
+      "event": {
+        "actor_name": "A. Researcher",
+        "actor_role": "Author",
+        "created_at": 1787081783.4686325,
+        "event_type": "evidence_added",
+        "group_id": "eg_d3417c67629749638001c17ea3c05803",
+        "id": "evt_05dd94ba2a6a46c6a619a83c03eadf66",
+        "manuscript_id": "main",
+        "payload": {
+          "citation_source_id": "90000006",
+          "evidence_role": "Direct support",
+          "link_id": "eln_b5dfe4b2af68470395f0e23434192410",
+          "passage_id": 21,
+          "snapshot_id": "esn_4f445ef9b31d487090a5d3216c0ed86c",
+          "source_id": "90000006"
+        }
+      }
+    },
+    {
+      "id": "evt_ac7f11f8b89b412b8ccaf03749f16981",
+      "manuscript_id": "main",
+      "group_id": "eg_d3417c67629749638001c17ea3c05803",
+      "event_type": "evidence_added",
+      "actor_name": "A. Researcher",
+      "actor_role": "Author",
+      "previous_event_hash": "bae040203f64ea8e56fcbba67faf7fdaac3b86739d7e4c49b02bc57f89897e6b",
+      "event_hash": "aec3c0387c428cf197fc87623b63a601a5c18c22fb0b030fa90a297fb21effce",
+      "created_at": 1787081783.4819627,
+      "event": {
+        "actor_name": "A. Researcher",
+        "actor_role": "Author",
+        "created_at": 1787081783.4819627,
+        "event_type": "evidence_added",
+        "group_id": "eg_d3417c67629749638001c17ea3c05803",
+        "id": "evt_ac7f11f8b89b412b8ccaf03749f16981",
+        "manuscript_id": "main",
+        "payload": {
+          "citation_source_id": "90000003",
+          "evidence_role": "Contrasting evidence",
+          "link_id": "eln_963d2b7d74a845d0938775b27df71f3f",
+          "passage_id": 11,
+          "snapshot_id": "esn_b66641238aa944ef9de263a314f41a02",
+          "source_id": "90000003"
+        }
+      }
+    },
+    {
+      "id": "evt_dd008ed604e34ad89b343655c8f3ecaf",
+      "manuscript_id": "main",
+      "group_id": "eg_d3417c67629749638001c17ea3c05803",
+      "event_type": "group_reviewed",
+      "actor_name": "A. Researcher",
+      "actor_role": "Author",
+      "previous_event_hash": "aec3c0387c428cf197fc87623b63a601a5c18c22fb0b030fa90a297fb21effce",
+      "event_hash": "cfb71956cc35eb94a3567c0fcc5aaac3f3ed4b2fda663c4f883e527efc144892",
+      "created_at": 1787081783.4880211,
+      "event": {
+        "actor_name": "A. Researcher",
+        "actor_role": "Author",
+        "created_at": 1787081783.4880211,
+        "event_type": "group_reviewed",
+        "group_id": "eg_d3417c67629749638001c17ea3c05803",
+        "id": "evt_dd008ed604e34ad89b343655c8f3ecaf",
+        "manuscript_id": "main",
+        "payload": {
+          "review_basis_hash": "5e5a2d2aca41dca935b1b4a2b037e6d6aadded0611bf8931cd7909a8cfd5ba97"
+        }
+      }
+    },
+    {
+      "id": "evt_8de25691efbc444c893c493221102bc7",
+      "manuscript_id": "main",
+      "group_id": "eg_ec0b8b63ee674da3a49f7ad753099518",
+      "event_type": "group_created",
+      "actor_name": "A. Researcher",
+      "actor_role": "Author",
+      "previous_event_hash": "cfb71956cc35eb94a3567c0fcc5aaac3f3ed4b2fda663c4f883e527efc144892",
+      "event_hash": "b3bbcd8dfc06107e85b3b8e667685d3cd08f2ffd24ead832d1d66d1e54cf0b91",
+      "created_at": 1787081783.494395,
+      "event": {
+        "actor_name": "A. Researcher",
+        "actor_role": "Author",
+        "created_at": 1787081783.494395,
+        "event_type": "group_created",
+        "group_id": "eg_ec0b8b63ee674da3a49f7ad753099518",
+        "id": "evt_8de25691efbc444c893c493221102bc7",
+        "manuscript_id": "main",
+        "payload": {
+          "anchor_end": 237,
+          "anchor_start": 168,
+          "claim_hash": "eeb99644ca742d73935f33ffffae996c5f3640c3597c3f5506e6b2d61917c07d",
+          "version": 1
+        }
+      }
+    },
+    {
+      "id": "evt_55e6336281e042afbb825dbe46f0dc9f",
+      "manuscript_id": "main",
+      "group_id": "eg_ec0b8b63ee674da3a49f7ad753099518",
+      "event_type": "evidence_added",
+      "actor_name": "A. Researcher",
+      "actor_role": "Author",
+      "previous_event_hash": "b3bbcd8dfc06107e85b3b8e667685d3cd08f2ffd24ead832d1d66d1e54cf0b91",
+      "event_hash": "bbf19b286a17fef80c58d54f35238adaf3c1a47d366a9007862589c1eee49b73",
+      "created_at": 1787081783.5072975,
+      "event": {
+        "actor_name": "A. Researcher",
+        "actor_role": "Author",
+        "created_at": 1787081783.5072975,
+        "event_type": "evidence_added",
+        "group_id": "eg_ec0b8b63ee674da3a49f7ad753099518",
+        "id": "evt_55e6336281e042afbb825dbe46f0dc9f",
+        "manuscript_id": "main",
+        "payload": {
+          "citation_source_id": "90000003",
+          "evidence_role": "Direct support",
+          "link_id": "eln_3d3c2e293b694de894aa0a69738f23c3",
+          "passage_id": 10,
+          "snapshot_id": "esn_9ce5456163314f7cb63f42614a62eae0",
+          "source_id": "90000003"
+        }
+      }
+    },
+    {
+      "id": "evt_c9f6c61e789c423ca7e03bd6f71b921b",
+      "manuscript_id": "main",
+      "group_id": "eg_ec0b8b63ee674da3a49f7ad753099518",
+      "event_type": "group_reviewed",
+      "actor_name": "A. Researcher",
+      "actor_role": "Author",
+      "previous_event_hash": "bbf19b286a17fef80c58d54f35238adaf3c1a47d366a9007862589c1eee49b73",
+      "event_hash": "3731e0a8ba28b0452aeb3997771022426ab7af3c265fc8bb6c1069df3e907341",
+      "created_at": 1787081783.5129647,
+      "event": {
+        "actor_name": "A. Researcher",
+        "actor_role": "Author",
+        "created_at": 1787081783.5129647,
+        "event_type": "group_reviewed",
+        "group_id": "eg_ec0b8b63ee674da3a49f7ad753099518",
+        "id": "evt_c9f6c61e789c423ca7e03bd6f71b921b",
+        "manuscript_id": "main",
+        "payload": {
+          "review_basis_hash": "1473406ea074d91d3bb63e398bef574b31d41192d120203d39808f7fb30be38b"
+        }
+      }
+    },
+    {
+      "id": "evt_cda4276e794040a594e21a58872c925a",
+      "manuscript_id": "main",
+      "group_id": "eg_0fa60cd0cb52465bb1c986465fde23b8",
+      "event_type": "group_created",
+      "actor_name": "A. Researcher",
+      "actor_role": "Author",
+      "previous_event_hash": "3731e0a8ba28b0452aeb3997771022426ab7af3c265fc8bb6c1069df3e907341",
+      "event_hash": "eee0ee5b33b77fb6a11451a7afcb66825b327ee1fb07f2cdd96ee326b1eb4bda",
+      "created_at": 1787081783.519068,
+      "event": {
+        "actor_name": "A. Researcher",
+        "actor_role": "Author",
+        "created_at": 1787081783.519068,
+        "event_type": "group_created",
+        "group_id": "eg_0fa60cd0cb52465bb1c986465fde23b8",
+        "id": "evt_cda4276e794040a594e21a58872c925a",
+        "manuscript_id": "main",
+        "payload": {
+          "anchor_end": 319,
+          "anchor_start": 261,
+          "claim_hash": "0ff3517cf46437931324a9f82770e1177bb7ca1f1bafcd1e49856541b7675d21",
+          "version": 1
+        }
+      }
+    },
+    {
+      "id": "evt_ee327659cdab4371915db05532a9a1b6",
+      "manuscript_id": "main",
+      "group_id": "eg_0fa60cd0cb52465bb1c986465fde23b8",
+      "event_type": "evidence_added",
+      "actor_name": "A. Researcher",
+      "actor_role": "Author",
+      "previous_event_hash": "eee0ee5b33b77fb6a11451a7afcb66825b327ee1fb07f2cdd96ee326b1eb4bda",
+      "event_hash": "705c75bd86180e4d4976272a413415b85b18f9c1d07b0b108368acfbcb751ab3",
+      "created_at": 1787081783.5403996,
+      "event": {
+        "actor_name": "A. Researcher",
+        "actor_role": "Author",
+        "created_at": 1787081783.5403996,
+        "event_type": "evidence_added",
+        "group_id": "eg_0fa60cd0cb52465bb1c986465fde23b8",
+        "id": "evt_ee327659cdab4371915db05532a9a1b6",
+        "manuscript_id": "main",
+        "payload": {
+          "citation_source_id": "90000004",
+          "evidence_role": "Direct support",
+          "link_id": "eln_863dd99ebd264c6dae4d59f2cf6de60a",
+          "passage_id": 13,
+          "snapshot_id": "esn_b4584322373b47fba2ba1875046e0712",
+          "source_id": "90000004"
+        }
+      }
+    },
+    {
+      "id": "evt_43b2e072b04f4472868e015887e8bb4b",
+      "manuscript_id": "main",
+      "group_id": "eg_0fa60cd0cb52465bb1c986465fde23b8",
+      "event_type": "evidence_added",
+      "actor_name": "A. Researcher",
+      "actor_role": "Author",
+      "previous_event_hash": "705c75bd86180e4d4976272a413415b85b18f9c1d07b0b108368acfbcb751ab3",
+      "event_hash": "73b219d5a09f2fb24e5a3fb807d1b54efab5f44541def9712a4a603362ec00fd",
+      "created_at": 1787081783.5529222,
+      "event": {
+        "actor_name": "A. Researcher",
+        "actor_role": "Author",
+        "created_at": 1787081783.5529222,
+        "event_type": "evidence_added",
+        "group_id": "eg_0fa60cd0cb52465bb1c986465fde23b8",
+        "id": "evt_43b2e072b04f4472868e015887e8bb4b",
+        "manuscript_id": "main",
+        "payload": {
+          "citation_source_id": "90000004",
+          "evidence_role": "Limitation",
+          "link_id": "eln_b984ebde43e247bca1a85e248d49d679",
+          "passage_id": 15,
+          "snapshot_id": "esn_d70bb32c09294b29be8219c22610b2ef",
+          "source_id": "90000004"
+        }
+      }
+    },
+    {
+      "id": "evt_8209a7fe34684330af09e754eea44d40",
+      "manuscript_id": "main",
+      "group_id": "eg_41178e60525f42ccaef7c094734d84dc",
+      "event_type": "group_created",
+      "actor_name": "A. Researcher",
+      "actor_role": "Author",
+      "previous_event_hash": "73b219d5a09f2fb24e5a3fb807d1b54efab5f44541def9712a4a603362ec00fd",
+      "event_hash": "10daad964169d3767d2f8da256d0b38a6f2a45808110b291ebad6b229ee002ac",
+      "created_at": 1787081783.5612028,
+      "event": {
+        "actor_name": "A. Researcher",
+        "actor_role": "Author",
+        "created_at": 1787081783.5612028,
+        "event_type": "group_created",
+        "group_id": "eg_41178e60525f42ccaef7c094734d84dc",
+        "id": "evt_8209a7fe34684330af09e754eea44d40",
+        "manuscript_id": "main",
+        "payload": {
+          "anchor_end": 434,
+          "anchor_start": 345,
+          "claim_hash": "4ea61191c0a712401fc21b5c601c455bcde1424609f38980eed264ec882a649a",
+          "version": 1
+        }
+      }
+    },
+    {
+      "id": "evt_cfe7bcab5ab04f46ae3643f5e4f4be30",
+      "manuscript_id": "main",
+      "group_id": "eg_41178e60525f42ccaef7c094734d84dc",
+      "event_type": "evidence_added",
+      "actor_name": "A. Researcher",
+      "actor_role": "Author",
+      "previous_event_hash": "10daad964169d3767d2f8da256d0b38a6f2a45808110b291ebad6b229ee002ac",
+      "event_hash": "b9ff84bca706e518335ec6a537c1be17cb50605e0c6c57c5bc9fab38a04ad6fe",
+      "created_at": 1787081783.57441,
+      "event": {
+        "actor_name": "A. Researcher",
+        "actor_role": "Author",
+        "created_at": 1787081783.57441,
+        "event_type": "evidence_added",
+        "group_id": "eg_41178e60525f42ccaef7c094734d84dc",
+        "id": "evt_cfe7bcab5ab04f46ae3643f5e4f4be30",
+        "manuscript_id": "main",
+        "payload": {
+          "citation_source_id": "90000005",
+          "evidence_role": "Definition",
+          "link_id": "eln_c77cea25d1cf4e0a98d3729727ab2247",
+          "passage_id": 17,
+          "snapshot_id": "esn_25627e30dd824219a1572d9b9e1c7290",
+          "source_id": "90000005"
+        }
+      }
+    }
+  ],
+  "audit": {
+    "manuscript_id": "main",
+    "valid": true,
+    "event_count": 13,
+    "head_hash": "b9ff84bca706e518335ec6a537c1be17cb50605e0c6c57c5bc9fab38a04ad6fe",
+    "errors": [],
+    "verification": "tamper-evident"
+  }
+}

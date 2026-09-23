@@ -1,0 +1,72 @@
+{
+  "generated_with": "Evidica v1.2.2 real code paths (FastAPI TestClient)",
+  "synthetic": true,
+  "work_dir_used_and_disposable": "<temporary folder, discarded after the run>",
+  "papers": [
+    {
+      "pmid": "90000001",
+      "doi": "10.5555/synth.0001",
+      "title": "Electronic monitoring of hand hygiene adherence in intensive care: a cluster randomized trial (SYNTHETIC)"
+    },
+    {
+      "pmid": "90000002",
+      "doi": "10.5555/synth.0002",
+      "title": "Alcohol-based rub placement at the point of care: an interrupted time series (SYNTHETIC)"
+    },
+    {
+      "pmid": "90000003",
+      "doi": "10.5555/synth.0003",
+      "title": "Education-only programmes and hand hygiene adherence: a synthetic systematic review and meta-analysis (SYNTHETIC)"
+    },
+    {
+      "pmid": "90000004",
+      "doi": "10.5555/synth.0004",
+      "title": "Observer effects in direct hand hygiene audits: quantifying the Hawthorne effect (SYNTHETIC)"
+    },
+    {
+      "pmid": "90000005",
+      "doi": "10.5555/synth.0005",
+      "title": "Defining the hand hygiene opportunity: the WHO five moments framework in practice (SYNTHETIC)"
+    },
+    {
+      "pmid": "90000006",
+      "doi": "10.5555/synth.0006",
+      "title": "Feedback dashboards and unit-level adherence: a stepped-wedge trial (SYNTHETIC)"
+    }
+  ],
+  "groups": [
+    {
+      "label": "Monitoring + feedback claim",
+      "status": "reviewed",
+      "evidence_count": 3
+    },
+    {
+      "label": "Education-only decay claim",
+      "status": "reviewed",
+      "evidence_count": 1
+    },
+    {
+      "label": "Audit overestimation claim",
+      "status": "draft",
+      "evidence_count": 2
+    },
+    {
+      "label": "Opportunity definition claim",
+      "status": "needs_review",
+      "evidence_count": 1
+    }
+  ],
+  "audit": {
+    "manuscript_id": "main",
+    "valid": true,
+    "event_count": 13,
+    "head_hash": "b9ff84bca706e518335ec6a537c1be17cb50605e0c6c57c5bc9fab38a04ad6fe",
+    "errors": [],
+    "verification": "tamper-evident",
+    "incomplete_groups": [
+      "eg_0fa60cd0cb52465bb1c986465fde23b8",
+      "eg_41178e60525f42ccaef7c094734d84dc"
+    ],
+    "verification_status": "incomplete"
+  }
+}

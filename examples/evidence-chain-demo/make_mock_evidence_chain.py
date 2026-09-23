@@ -1,0 +1,390 @@
+#!/usr/bin/env python3
+"""Generate the fully synthetic Evidence Chain demo package.
+
+EVERYTHING in this demo is FABRICATED: paper titles, authors, journals,
+identifiers (PMID 9000xxxx / DOI 10.5555/synth.*), PDF contents, the
+manuscript text, and the reviewer name ("A. Researcher"). No real project
+data is read, and your real `evidica_work/` folder is never touched — each
+run creates a throwaway work directory and deletes nothing else.
+
+The script drives Evidica's REAL code paths end to end through the same HTTP
+contract the app uses (FastAPI TestClient): library insert -> PDF upload +
+passage indexing -> manuscript save -> Evidence Group creation from an exact
+claim selection -> persisted BM25 passage search -> evidence attachment with
+frozen snapshots + managed citations (one transaction) -> human review ->
+claim drift (needs_review) -> tamper-evident audit verification -> export.
+
+Run from the Evidica app root (needs requirements.txt + requirements-dev.txt):
+
+    python examples/evidence-chain-demo/make_mock_evidence_chain.py
+
+Output: examples/evidence-chain-demo/out/
+    evidence-chain-demo.zip     the real audit export (json / md / pdf / sha256)
+    unpacked/                   the same four files, unzipped for reading
+    demo-summary.json           what was created, with group states
+"""
+import json
+import os
+import shutil
+import sys
+import tempfile
+import zipfile
+from io import BytesIO
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+APP_ROOT = HERE.parent.parent
+OUT = HERE / "out"
+
+# Isolate BEFORE any evidica import — the whole point of the demo. If you
+# pre-set EVIDICA_WORK_DIR (to an EMPTY folder), the demo builds there so you
+# can afterwards open the same data in the app:
+#   EVIDICA_WORK_DIR=/tmp/evidica_demo python3 examples/evidence-chain-demo/make_mock_evidence_chain.py
+#   EVIDICA_WORK_DIR=/tmp/evidica_demo python3 -m evidica.cli serve
+WORK = Path(os.environ.setdefault("EVIDICA_WORK_DIR",
+                                  tempfile.mkdtemp(prefix="evidica_mock_")))
+sys.path.insert(0, str(APP_ROOT))
+
+from fastapi.testclient import TestClient          # noqa: E402
+from reportlab.lib.pagesizes import letter          # noqa: E402
+from reportlab.pdfgen import canvas                 # noqa: E402
+
+from evidica.models import Paper                    # noqa: E402
+from evidica.web.app import app, pipe               # noqa: E402
+
+client = TestClient(app)
+
+ACTOR = {"evidence_actor_name": "A. Researcher", "evidence_actor_role": "Author"}
+
+# --------------------------------------------------------------------------
+# Synthetic corpus — a neutral, obviously fabricated topic (hand hygiene
+# adherence), unrelated to any real Evidica project.
+# --------------------------------------------------------------------------
+PAPERS = [
+    {
+        "pmid": "90000001", "doi": "10.5555/synth.0001", "year": 2024,
+        "title": "Electronic monitoring of hand hygiene adherence in intensive care: "
+                 "a cluster randomized trial (SYNTHETIC)",
+        "authors": "Example A, Sample B, Placeholder C",
+        "journal": "Journal of Synthetic Hospital Epidemiology",
+        "abstract": "A fabricated cluster randomized trial of electronic monitoring "
+                    "with unit-level feedback. Adherence rose from 61% to 78% "
+                    "(odds ratio 2.1, 95% CI 1.6 to 2.8).",
+        "pages": [
+            ("METHODS", ["Twelve synthetic intensive care units were randomized to "
+                         "electronic monitoring with unit-level feedback or usual care.",
+                         "Hand hygiene opportunities were counted by badge sensors at "
+                         "the room entry and exit."]),
+            ("RESULTS", ["Electronic monitoring with unit-level feedback increased hand "
+                         "hygiene adherence from 61 percent to 78 percent.",
+                         "The adjusted odds ratio for adherence was 2.1 with a 95 percent "
+                         "confidence interval from 1.6 to 2.8."]),
+        ],
+    },
+    {
+        "pmid": "90000002", "doi": "10.5555/synth.0002", "year": 2023,
+        "title": "Alcohol-based rub placement at the point of care: an interrupted "
+                 "time series (SYNTHETIC)",
+        "authors": "Example D, Sample E",
+        "journal": "Synthetic Infection Control Quarterly",
+        "abstract": "A fabricated interrupted time series on dispenser placement. "
+                    "Point-of-care placement produced an immediate level change in "
+                    "adherence.",
+        "pages": [
+            ("RESULTS", ["Moving alcohol-based rub dispensers to the point of care "
+                         "produced an immediate adherence level change of 9 percentage "
+                         "points.",
+                         "The slope of monthly adherence did not change after the "
+                         "placement intervention."]),
+        ],
+    },
+    {
+        "pmid": "90000003", "doi": "10.5555/synth.0003", "year": 2022,
+        "title": "Education-only programmes and hand hygiene adherence: a synthetic "
+                 "systematic review and meta-analysis (SYNTHETIC)",
+        "authors": "Example F, Sample G, Placeholder H",
+        "journal": "Synthetic Review Archive",
+        "abstract": "A fabricated random-effects meta-analysis of education-only "
+                    "interventions. Pooled odds ratio 1.3 with high heterogeneity "
+                    "(I2 = 74%). Effects decayed within six months in most trials.",
+        "pages": [
+            ("RESULTS", ["The pooled odds ratio for education-only programmes was 1.3 "
+                         "with substantial heterogeneity, I2 of 74 percent.",
+                         "Adherence gains from education alone decayed toward baseline "
+                         "within six months in nine of eleven synthetic trials."]),
+            ("DISCUSSION", ["Education-only interventions rarely sustained hand hygiene "
+                            "adherence without an environmental or feedback component."]),
+        ],
+    },
+    {
+        "pmid": "90000004", "doi": "10.5555/synth.0004", "year": 2021,
+        "title": "Observer effects in direct hand hygiene audits: quantifying the "
+                 "Hawthorne effect (SYNTHETIC)",
+        "authors": "Example I, Sample J",
+        "journal": "Synthetic Methods in Epidemiology",
+        "abstract": "A fabricated comparison of overt and covert observation. Overt "
+                    "audits overestimated adherence by 17 percentage points.",
+        "pages": [
+            ("RESULTS", ["Overt direct observation audits overestimated hand hygiene "
+                         "adherence by 17 percentage points compared with covert "
+                         "observation."]),
+            ("LIMITATIONS", ["The Hawthorne effect was largest during the first audit "
+                             "week, and the synthetic comparison covered a single "
+                             "setting only."]),
+        ],
+    },
+    {
+        "pmid": "90000005", "doi": "10.5555/synth.0005", "year": 2020,
+        "title": "Defining the hand hygiene opportunity: the WHO five moments "
+                 "framework in practice (SYNTHETIC)",
+        "authors": "Example K",
+        "journal": "Synthetic Guidelines Review",
+        "abstract": "A fabricated definitional paper. An opportunity is any of the "
+                    "five WHO moments requiring hand hygiene, counted once per moment.",
+        "pages": [
+            ("DEFINITIONS", ["A hand hygiene opportunity is defined as any single one of "
+                             "the five WHO moments that requires hand hygiene, counted "
+                             "once per moment per patient contact."]),
+        ],
+    },
+    {
+        "pmid": "90000006", "doi": "10.5555/synth.0006", "year": 2025,
+        "title": "Feedback dashboards and unit-level adherence: a stepped-wedge "
+                 "trial (SYNTHETIC)",
+        "authors": "Example L, Sample M",
+        "journal": "Journal of Synthetic Hospital Epidemiology",
+        "abstract": "A fabricated stepped-wedge trial of ward dashboards showing "
+                    "unit-level adherence. Dashboards added 6 percentage points over "
+                    "monitoring alone.",
+        "pages": [
+            ("RESULTS", ["Ward feedback dashboards showing unit-level adherence added "
+                         "six percentage points over electronic monitoring alone.",
+                         "The effect persisted across every step of the synthetic wedge."]),
+        ],
+    },
+]
+
+MANUSCRIPT = (
+    "Electronic monitoring with unit-level feedback increases hand hygiene "
+    "adherence in intensive care. "
+    "Education-only programmes rarely sustain adherence beyond six months. "
+    "Direct observation audits overestimate baseline adherence. "
+    "Throughout this review, an adherence opportunity follows the WHO five "
+    "moments definition."
+)
+
+CLAIMS = [
+    {   # reviewed, multi-paper cluster incl. contrasting evidence
+        "label": "Monitoring + feedback claim",
+        "text": "Electronic monitoring with unit-level feedback increases hand "
+                "hygiene adherence in intensive care.",
+        "query": "electronic monitoring unit-level feedback adherence",
+        "attach": [("90000001", "Direct support",
+                    "Synthetic cluster RCT; OR 2.1 (1.6-2.8)."),
+                   ("90000006", "Direct support",
+                    "Synthetic stepped-wedge; dashboards +6 points."),
+                   ("90000003", "Contrasting evidence",
+                    "Education-only pooled effect small and unstable — the effect "
+                    "is not from awareness alone.")],
+        "review": True,
+    },
+    {   # reviewed, single support
+        "label": "Education-only decay claim",
+        "text": "Education-only programmes rarely sustain adherence beyond six "
+                "months.",
+        "query": "education alone adherence decayed six months",
+        "attach": [("90000003", "Direct support",
+                    "Decay to baseline within six months in 9/11 synthetic trials.")],
+        "review": True,
+    },
+    {   # draft with a limitation role — deliberately left unreviewed
+        "label": "Audit overestimation claim",
+        "text": "Direct observation audits overestimate baseline adherence.",
+        "query": "overt observation audits overestimated adherence percentage points",
+        "attach": [("90000004", "Direct support",
+                    "Overt vs covert gap of 17 points in the synthetic comparison.")],
+        "extra": [("90000004", "Hawthorne effect largest first audit week",
+                   "Limitation",
+                   "Single synthetic setting; first-week effect largest.")],
+        "review": False,
+    },
+    {   # will be broken on purpose -> needs_review (claim drift demo)
+        "label": "Opportunity definition claim",
+        "text": "Throughout this review, an adherence opportunity follows the WHO "
+                "five moments definition.",
+        "query": "opportunity five WHO moments definition",
+        "attach": [("90000005", "Definition",
+                    "Counting rule: once per moment per patient contact.")],
+        "review": False,
+    },
+]
+
+
+def make_pdf(paper: dict) -> bytes:
+    buf = BytesIO()
+    page = canvas.Canvas(buf, pagesize=letter)
+    page.setFont("Helvetica-Bold", 13)
+    page.drawString(72, 750, paper["title"][:90])
+    page.setFont("Helvetica-Oblique", 9)
+    page.drawString(72, 732, "SYNTHETIC DATA — generated for the Evidica Evidence "
+                             "Chain demo. Not a real publication.")
+    page.setFont("Helvetica-Bold", 12)
+    page.drawString(72, 700, "ABSTRACT")
+    page.setFont("Helvetica", 10)
+    y = 682
+    for line in _wrap(paper["abstract"], 92):
+        page.drawString(72, y, line)
+        y -= 14
+    page.showPage()
+    for section, sentences in paper["pages"]:
+        page.setFont("Helvetica-Bold", 12)
+        page.drawString(72, 740, section)
+        page.setFont("Helvetica", 10)
+        y = 716
+        for sentence in sentences:
+            for line in _wrap(sentence, 92):
+                page.drawString(72, y, line)
+                y -= 14
+            y -= 8
+        page.showPage()
+    page.save()
+    return buf.getvalue()
+
+
+def _wrap(text: str, width: int) -> list[str]:
+    words, lines, current = text.split(), [], ""
+    for word in words:
+        if len(current) + len(word) + 1 > width:
+            lines.append(current)
+            current = word
+        else:
+            current = f"{current} {word}".strip()
+    if current:
+        lines.append(current)
+    return lines
+
+
+def must(response, step: str):
+    if response.status_code != 200:
+        raise SystemExit(f"[demo] {step} failed ({response.status_code}): "
+                         f"{response.text[:400]}")
+    return response.json()
+
+
+def main() -> None:
+    # overwrite-in-place: some mounted filesystems refuse deletes, and every
+    # artifact below is rewritten in full anyway
+    shutil.rmtree(OUT, ignore_errors=True)
+    (OUT / "unpacked").mkdir(parents=True, exist_ok=True)
+
+    must(client.post("/api/settings", json=ACTOR), "set audit actor")
+
+    # 1) synthetic library + PDFs (uploaded through the real endpoint -> indexed)
+    for paper in PAPERS:
+        pipe.db.upsert_paper(Paper(
+            pmid=paper["pmid"], title=paper["title"], authors=paper["authors"],
+            journal=paper["journal"], year=paper["year"], doi=paper["doi"],
+            abstract=paper["abstract"], stream="demo"))
+        uploaded = must(client.post(
+            f"/api/papers/{paper['pmid']}/pdf", content=make_pdf(paper),
+            headers={"content-type": "application/pdf",
+                     "x-evidica-filename": f"synthetic_{paper['pmid']}.pdf"}),
+            f"upload PDF {paper['pmid']}")
+        assert uploaded["index_status"] == "ready", uploaded
+
+    # 2) manuscript
+    draft = must(client.get("/api/manuscript"), "read manuscript")
+    saved = must(client.put("/api/manuscript", json={
+        "title": "Hand hygiene adherence interventions — SYNTHETIC demo review",
+        "body": MANUSCRIPT, "citation_style": "apa",
+        "revision": draft["revision"]}), "save manuscript")
+    revision = saved["revision"]
+
+    # 3) evidence groups: exact selection -> persisted BM25 -> attach -> review
+    group_ids = {}
+    for claim in CLAIMS:
+        body = must(client.get("/api/manuscript"), "re-read manuscript")["body"]
+        start = body.index(claim["text"])
+        created = must(client.post("/api/manuscript/evidence-groups", json={
+            "start": start, "end": start + len(claim["text"]),
+            "revision": revision, "label": claim["label"]}),
+            f"create group {claim['label']}")
+        group_id = created["group"]["id"]
+        group_ids[claim["label"]] = group_id
+        plan = ([(claim["query"], s, r, n) for s, r, n in claim["attach"]] +
+                [(q, s, r, n) for s, q, r, n in claim.get("extra", [])])
+        for query, source_id, role, note in plan:
+            searched = must(client.post(
+                f"/api/manuscript/evidence-groups/{group_id}/search",
+                json={"query": query, "limit": 8, "revision": revision}),
+                f"search for {claim['label']}")
+            result = next(item for item in searched["results"]
+                          if item["source_id"] == source_id)
+            attached = must(client.post(
+                f"/api/manuscript/evidence-groups/{group_id}/evidence",
+                json={"search_run_id": searched["id"], "source_id": source_id,
+                      "passage_id": result["id"], "evidence_role": role,
+                      "note": note, "revision": revision}),
+                f"attach {source_id} to {claim['label']}")
+            revision = attached["manuscript"]["revision"]
+        if claim["review"]:
+            reviewed = must(client.post(
+                f"/api/manuscript/evidence-groups/{group_id}/review",
+                json={"revision": revision}), f"review {claim['label']}")
+            assert reviewed["group"]["status"] == "reviewed"
+
+    # 4) claim drift: reword the definition claim -> its anchor goes missing and
+    #    the group locks as needs_review (the human must re-anchor; no guessing)
+    current = must(client.get("/api/manuscript"), "read for drift")
+    drifted = current["body"].replace(
+        "an adherence opportunity follows the WHO five moments definition",
+        "opportunities are counted per the 2020 synthetic consensus rules")
+    saved = must(client.put("/api/manuscript", json={
+        "title": current["title"], "body": drifted,
+        "citation_style": current["citation_style"],
+        "revision": revision}), "save drifted manuscript")
+    revision = saved["revision"]
+
+    # 5) one legacy unassigned-inbox item (v1.1-style citation evidence)
+    inbox = must(client.post("/api/manuscript/evidence",
+                             json={"text": "Dispenser placement at the point of care "
+                                           "changes adherence immediately.",
+                                   "limit": 5}), "legacy find evidence")
+    hit = next(item for item in inbox["results"]
+               if item["source_id"] == "90000002")
+    must(client.post(f"/api/manuscript/citations/90000002",
+                     json={"passage_id": hit["id"]}), "legacy citation insert")
+
+    # 6) verify + export through the real audit endpoints
+    verify = must(client.get("/api/manuscript/evidence-chain/verify"), "verify")
+    assert verify["valid"] is True, verify
+    exported = client.get("/api/manuscript/evidence-chain/export")
+    assert exported.status_code == 200, exported.text
+    zip_path = OUT / "evidence-chain-demo.zip"
+    zip_path.write_bytes(exported.content)
+    with zipfile.ZipFile(BytesIO(exported.content)) as archive:
+        archive.extractall(OUT / "unpacked")
+
+    groups = must(client.get("/api/manuscript/evidence-groups"),
+                  "list groups")["groups"]
+    summary = {
+        "generated_with": "Evidica v1.2.2 real code paths (FastAPI TestClient)",
+        "synthetic": True,
+        "work_dir_used_and_disposable": str(WORK),
+        "papers": [{"pmid": p["pmid"], "doi": p["doi"], "title": p["title"]}
+                   for p in PAPERS],
+        "groups": [{"label": g["label"], "status": g["effective_status"],
+                    "evidence_count": len(g.get("evidence", []))}
+                   for g in groups],
+        "audit": verify,
+    }
+    (OUT / "demo-summary.json").write_text(json.dumps(summary, indent=2))
+    print(json.dumps(summary["groups"], indent=2))
+    print(f"[demo] OK -> {OUT}")
+    print(f"[demo] browse the same data in the app:\n"
+          f"       EVIDICA_WORK_DIR={WORK} python3 -m evidica.cli serve\n"
+          f"       then open the Synthesis tab.")
+
+
+if __name__ == "__main__":
+    main()

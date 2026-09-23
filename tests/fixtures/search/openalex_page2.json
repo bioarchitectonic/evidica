@@ -1,0 +1,14 @@
+{
+  "meta": {"count": 2, "next_cursor": null},
+  "results": [
+    {
+      "id": "https://openalex.org/W2",
+      "ids": {"openalex": "https://openalex.org/W2"},
+      "display_name": "OpenAlex-only record",
+      "publication_year": 2021,
+      "authorships": [],
+      "primary_location": null,
+      "abstract_inverted_index": null
+    }
+  ]
+}

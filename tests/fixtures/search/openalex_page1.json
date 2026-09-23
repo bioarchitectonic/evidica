@@ -1,0 +1,23 @@
+{
+  "meta": {"count": 2, "next_cursor": "cursor-2"},
+  "results": [
+    {
+      "id": "https://openalex.org/W2755950973",
+      "ids": {
+        "openalex": "https://openalex.org/W2755950973",
+        "pmid": "https://pubmed.ncbi.nlm.nih.gov/29029897",
+        "pmcid": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7654321",
+        "doi": "https://doi.org/10.1016/J.JACC.2017.09.001"
+      },
+      "title": "Tricuspid valve repair outcomes",
+      "doi": "https://doi.org/10.1016/J.JACC.2017.09.001",
+      "publication_year": 2017,
+      "authorships": [
+        {"author": {"display_name": "Wang TKM"}},
+        {"author": {"display_name": "Griffin BP"}}
+      ],
+      "primary_location": {"source": {"display_name": "J Am Coll Cardiol"}},
+      "abstract_inverted_index": {"Repair": [0], "improved": [1], "survival": [2]}
+    }
+  ]
+}

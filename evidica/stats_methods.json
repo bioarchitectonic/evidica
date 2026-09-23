@@ -1,0 +1,607 @@
+[
+ {
+  "id": "odds-ratio",
+  "name": "Odds Ratio (OR)",
+  "category": "Effect size — dichotomous",
+  "aliases": [
+   "odds ratio",
+   "odds ratios",
+   "adjusted odds ratio",
+   "aOR",
+   "pooled OR"
+  ],
+  "formula": "OR = (a/b) / (c/d) = ad / bc   (2×2 table: a,b = events, non-events in the exposed; c,d = same in the unexposed)",
+  "when": "Compares the odds of an outcome between two groups; the default effect measure for case-control studies and logistic regression.",
+  "assumptions": "Analysed on the log scale (log-OR is roughly normal); approximates the risk ratio only when the outcome is rare.",
+  "pitfalls": "Routinely misread as a risk ratio — for common outcomes the OR exaggerates the effect away from 1.",
+  "source": "Cochrane Handbook §6.4.2; Deeks 2002 (Stat Med)"
+ },
+ {
+  "id": "risk-ratio",
+  "name": "Risk Ratio / Relative Risk (RR)",
+  "category": "Effect size — dichotomous",
+  "aliases": [
+   "risk ratio",
+   "risk ratios",
+   "relative risk",
+   "relative risks"
+  ],
+  "formula": "RR = [a/(a+b)] / [c/(c+d)] = risk in exposed / risk in unexposed",
+  "when": "Compares the probability (risk) of an outcome between two groups; preferred over the OR for cohort studies and RCTs because it reads directly as a risk.",
+  "assumptions": "Pooled on the log scale; needs a defined denominator (people at risk), so it fits prospective designs.",
+  "pitfalls": "Not estimable from a case-control design; sensitive to which outcome (event vs non-event) you count.",
+  "source": "Cochrane Handbook §6.4.1; Deeks 2002 (Stat Med)"
+ },
+ {
+  "id": "risk-difference",
+  "name": "Risk Difference (RD)",
+  "category": "Effect size — dichotomous",
+  "aliases": [
+   "risk difference",
+   "risk differences",
+   "absolute risk reduction",
+   "absolute risk difference"
+  ],
+  "formula": "RD = a/(a+b) − c/(c+d) = risk in exposed − risk in unexposed",
+  "when": "Gives the absolute change in risk — the most clinically intuitive measure and the basis for NNT.",
+  "assumptions": "Analysed on the natural (not log) scale; assumes a common absolute effect across studies when pooled.",
+  "pitfalls": "Absolute effects vary more across baseline risks than relative ones, so RD is often more heterogeneous between studies.",
+  "source": "Cochrane Handbook §6.4.3"
+ },
+ {
+  "id": "peto-or",
+  "name": "Peto Odds Ratio",
+  "category": "Effect size — dichotomous",
+  "aliases": [
+   "Peto odds ratio",
+   "Peto OR",
+   "Peto method",
+   "Peto's method"
+  ],
+  "formula": "ln(ψ) = (O − E) / V   where O = observed events, E = expected events, V = hypergeometric variance",
+  "when": "A pooling method for odds ratios that works well for rare events and can handle single zero-event cells without a continuity correction.",
+  "assumptions": "Effects are small (OR near 1) and group sizes within a study are not badly unbalanced.",
+  "pitfalls": "Biased when effects are large or allocation is very unequal; not for continuous data.",
+  "source": "Yusuf, Peto et al. 1985; Cochrane Handbook §10.4.2"
+ },
+ {
+  "id": "nnt",
+  "name": "Number Needed to Treat (NNT)",
+  "category": "Effect size — dichotomous",
+  "aliases": [
+   "number needed to treat",
+   "NNT",
+   "number needed to harm",
+   "NNH",
+   "number needed to treat for an additional beneficial outcome"
+  ],
+  "formula": "NNT = 1 / |RD|   (round up to the next whole person)",
+  "when": "Translates an absolute risk difference into a count — how many patients you must treat to prevent one extra event.",
+  "assumptions": "Only meaningful with a time horizon and a stated baseline risk; derived from the RD.",
+  "pitfalls": "A confidence interval that crosses zero risk difference makes the NNT ill-defined (it runs to infinity), so NNT CIs can look bizarre.",
+  "source": "Laupacis, Sackett & Roberts 1988; Cook & Sackett 1995 (BMJ)"
+ },
+ {
+  "id": "mean-difference",
+  "name": "Mean Difference (MD)",
+  "category": "Effect size — continuous",
+  "aliases": [
+   "mean difference",
+   "mean differences",
+   "weighted mean difference",
+   "WMD"
+  ],
+  "formula": "MD = mean(group 1) − mean(group 2)   (both measured on the same scale)",
+  "when": "Pools continuous outcomes that were all measured on the same instrument and units.",
+  "assumptions": "Every study used the same measurement scale; pooled by inverse-variance weighting.",
+  "pitfalls": "Invalid when studies used different instruments — use the SMD instead.",
+  "source": "Cochrane Handbook §6.5.1"
+ },
+ {
+  "id": "smd",
+  "name": "Standardized Mean Difference (SMD)",
+  "category": "Effect size — continuous",
+  "aliases": [
+   "standardized mean difference",
+   "standardised mean difference",
+   "SMD"
+  ],
+  "formula": "SMD = [mean(group 1) − mean(group 2)] / SD_pooled",
+  "when": "Pools continuous outcomes measured on different scales by expressing each as a number of standard deviations.",
+  "assumptions": "The construct is comparable across instruments and between-person SDs are similar across studies.",
+  "pitfalls": "The value depends on the SD used; a narrow-sample SD inflates the SMD, complicating comparison across studies.",
+  "source": "Cochrane Handbook §6.5.1.2"
+ },
+ {
+  "id": "cohens-d",
+  "name": "Cohen's d",
+  "category": "Effect size — continuous",
+  "aliases": [
+   "Cohen's d",
+   "Cohens d",
+   "Cohen d"
+  ],
+  "formula": "d = [mean(group 1) − mean(group 2)] / SD_pooled",
+  "when": "A standardized mean difference used to express and interpret effect magnitude (≈0.2 small, 0.5 medium, 0.8 large).",
+  "assumptions": "Approximately normal outcomes and comparable variances between groups.",
+  "pitfalls": "Positively biased in small samples — Hedges' g applies the correction; the 0.2/0.5/0.8 labels are conventions, not thresholds.",
+  "source": "Cohen 1988 (Statistical Power Analysis)"
+ },
+ {
+  "id": "hedges-g",
+  "name": "Hedges' g",
+  "category": "Effect size — continuous",
+  "aliases": [
+   "Hedges' g",
+   "Hedges g",
+   "Hedges's g"
+  ],
+  "formula": "g = d × J,   J ≈ 1 − 3 / (4·df − 1)   (small-sample bias correction of Cohen's d)",
+  "when": "The preferred standardized mean difference for meta-analysis because it corrects Cohen's d for small-sample bias.",
+  "assumptions": "Same as Cohen's d (approximate normality, comparable variances).",
+  "pitfalls": "Numerically almost identical to d in large samples, so the two are often reported interchangeably.",
+  "source": "Hedges 1981; Hedges & Olkin 1985"
+ },
+ {
+  "id": "correlation-r",
+  "name": "Correlation coefficient (r)",
+  "category": "Effect size — other",
+  "aliases": [
+   "correlation coefficient",
+   "Pearson correlation",
+   "Pearson's r",
+   "Spearman correlation",
+   "Spearman's rho",
+   "correlation coefficients"
+  ],
+  "formula": "r = cov(X, Y) / (SD_X · SD_Y);   pooled via Fisher's z = 0.5·ln[(1 + r)/(1 − r)]",
+  "when": "Effect measure for the strength of association between two continuous variables.",
+  "assumptions": "Pearson's r assumes a linear relationship; correlations are Fisher-z transformed before pooling to stabilise the variance.",
+  "pitfalls": "Captures only linear association and is easily distorted by outliers and range restriction.",
+  "source": "Fisher 1921; Cochrane Handbook §6.3"
+ },
+ {
+  "id": "hazard-ratio",
+  "name": "Hazard Ratio (HR)",
+  "category": "Effect size — other",
+  "aliases": [
+   "hazard ratio",
+   "hazard ratios",
+   "pooled hazard ratio"
+  ],
+  "formula": "HR = hazard rate in group 1 / hazard rate in group 2   (typically from a Cox model)",
+  "when": "The standard effect measure for time-to-event (survival) outcomes.",
+  "assumptions": "Proportional hazards — the ratio is assumed constant over follow-up time.",
+  "pitfalls": "If hazards cross or diverge over time the single HR is misleading; it is not a risk ratio.",
+  "source": "Cox 1972; Cochrane Handbook §6.8"
+ },
+ {
+  "id": "incidence-rate-ratio",
+  "name": "Incidence Rate Ratio (IRR)",
+  "category": "Effect size — other",
+  "aliases": [
+   "incidence rate ratio",
+   "incidence rate ratios",
+   "rate ratio",
+   "IRR"
+  ],
+  "formula": "IRR = [events / person-time]_exposed / [events / person-time]_unexposed",
+  "when": "Compares event rates when follow-up time varies between people (person-time denominators).",
+  "assumptions": "A constant underlying rate over the person-time being aggregated.",
+  "pitfalls": "Hides changes in rate over time; needs accurate person-time, which is often estimated.",
+  "source": "Rothman, Greenland & Lash, Modern Epidemiology (3rd ed.)"
+ },
+ {
+  "id": "fixed-effect",
+  "name": "Fixed-effect model (inverse-variance)",
+  "category": "Pooling model",
+  "aliases": [
+   "fixed-effect model",
+   "fixed effect model",
+   "fixed-effect meta-analysis",
+   "inverse-variance",
+   "inverse variance weighting",
+   "common-effect model"
+  ],
+  "formula": "pooled = Σ(w_i · θ_i) / Σ w_i,   with weights w_i = 1 / v_i (v_i = within-study variance)",
+  "when": "Combines studies under the assumption that they all estimate one single true effect; larger studies get more weight.",
+  "assumptions": "A single common effect — all between-study variation is sampling error only.",
+  "pitfalls": "If real heterogeneity exists, its confidence interval is too narrow and overstates precision.",
+  "source": "Cochrane Handbook §10.3"
+ },
+ {
+  "id": "random-effects",
+  "name": "Random-effects model",
+  "category": "Pooling model",
+  "aliases": [
+   "random-effects model",
+   "random effects model",
+   "random-effects meta-analysis",
+   "random effects meta-analysis"
+  ],
+  "formula": "weights w_i* = 1 / (v_i + τ²);   pooled = Σ(w_i* · θ_i) / Σ w_i*",
+  "when": "Combines studies assuming their true effects vary around a mean; the default when clinical or methodological diversity is expected.",
+  "assumptions": "True effects follow a distribution (usually normal) with between-study variance τ².",
+  "pitfalls": "Gives small studies relatively more weight, and τ² is estimated poorly when there are few studies.",
+  "source": "DerSimonian & Laird 1986; Cochrane Handbook §10.3.2"
+ },
+ {
+  "id": "mantel-haenszel",
+  "name": "Mantel–Haenszel method",
+  "category": "Pooling model",
+  "aliases": [
+   "Mantel-Haenszel",
+   "Mantel–Haenszel",
+   "Mantel Haenszel",
+   "MH method"
+  ],
+  "formula": "OR_MH = Σ(a_i·d_i / n_i) / Σ(b_i·c_i / n_i)   (weighted pooling of 2×2 tables)",
+  "when": "The default fixed-effect method for pooling dichotomous data, robust when data are sparse.",
+  "assumptions": "A common effect across strata/studies; better than plain inverse-variance with few events.",
+  "pitfalls": "Fixed-effect only — it does not by itself account for between-study heterogeneity.",
+  "source": "Mantel & Haenszel 1959; Cochrane Handbook §10.4.1"
+ },
+ {
+  "id": "dersimonian-laird",
+  "name": "DerSimonian–Laird estimator",
+  "category": "Pooling model",
+  "aliases": [
+   "DerSimonian-Laird",
+   "DerSimonian–Laird",
+   "DerSimonian and Laird",
+   "DL estimator",
+   "DerSimonian Laird"
+  ],
+  "formula": "τ² = max{0, [Q − (k − 1)] / [Σw_i − (Σw_i² / Σw_i)]}   (moment-based)",
+  "when": "The classic closed-form (non-iterative) way to estimate between-study variance τ² for a random-effects model.",
+  "assumptions": "A method-of-moments estimator; needs no iteration, which is why it became the historical default.",
+  "pitfalls": "Underestimates uncertainty in τ² when studies are few or heterogeneity is high; REML or Paule–Mandel are often preferred now.",
+  "source": "DerSimonian & Laird 1986; Veroniki et al. 2016"
+ },
+ {
+  "id": "reml",
+  "name": "REML (restricted maximum likelihood)",
+  "category": "Pooling model",
+  "aliases": [
+   "REML",
+   "restricted maximum likelihood",
+   "restricted maximum-likelihood"
+  ],
+  "formula": "τ² chosen to maximise the restricted log-likelihood (solved iteratively; no closed form)",
+  "when": "A modern, generally recommended estimator of between-study variance τ² for random-effects models and meta-regression.",
+  "assumptions": "Normal random effects; less biased than DerSimonian–Laird for τ².",
+  "pitfalls": "Iterative fit can fail to converge with very few studies; still unstable when k is small.",
+  "source": "Harville 1977; Viechtbauer 2005 (metafor)"
+ },
+ {
+  "id": "cochran-q",
+  "name": "Cochran's Q",
+  "category": "Heterogeneity",
+  "aliases": [
+   "Cochran's Q",
+   "Cochrans Q",
+   "Cochran Q",
+   "Q statistic",
+   "Q-test",
+   "chi-squared test for heterogeneity",
+   "test for heterogeneity"
+  ],
+  "formula": "Q = Σ w_i (θ_i − θ̄)²;   under homogeneity Q ~ χ² with k − 1 degrees of freedom",
+  "when": "The significance test for whether observed differences between study effects exceed chance.",
+  "assumptions": "Compared to a chi-squared distribution with k − 1 df (k = number of studies).",
+  "pitfalls": "Low power with few studies (misses real heterogeneity) and over-sensitive with many — pair it with I² and τ².",
+  "source": "Cochran 1954; Cochrane Handbook §10.10.2"
+ },
+ {
+  "id": "i2",
+  "name": "I² (I-squared)",
+  "category": "Heterogeneity",
+  "aliases": [
+   "I2",
+   "I²",
+   "I-squared",
+   "I squared",
+   "I^2"
+  ],
+  "formula": "I² = max(0, (Q − df) / Q) × 100%,   df = k − 1",
+  "when": "The share of total variation across studies that is due to heterogeneity rather than chance.",
+  "assumptions": "Read alongside Q and τ²; unstable when the number of studies is small.",
+  "pitfalls": "No absolute cutoff — the 25/50/75% labels are rough conventions, not rules, and I² rises with study precision, not just true diversity.",
+  "source": "Higgins & Thompson 2002; Higgins et al. 2003; Cochrane Handbook §10.10.2"
+ },
+ {
+  "id": "tau2",
+  "name": "τ² (tau-squared)",
+  "category": "Heterogeneity",
+  "aliases": [
+   "tau-squared",
+   "tau squared",
+   "tau2",
+   "τ²",
+   "tau^2",
+   "between-study variance",
+   "between study variance"
+  ],
+  "formula": "τ² = variance of the true effects across studies (estimated by DerSimonian–Laird, REML, Paule–Mandel, …)",
+  "when": "The absolute amount of between-study heterogeneity, in the squared units of the effect measure.",
+  "assumptions": "Defines the random-effects distribution; √τ² (tau) is on the same scale as the effect.",
+  "pitfalls": "Estimated imprecisely from few studies, and its value depends on which estimator was used.",
+  "source": "Cochrane Handbook §10.10.4; Veroniki et al. 2016"
+ },
+ {
+  "id": "prediction-interval",
+  "name": "Prediction interval",
+  "category": "Heterogeneity",
+  "aliases": [
+   "prediction interval",
+   "prediction intervals"
+  ],
+  "formula": "θ̂ ± t_(k−2) · √(τ² + SE(θ̂)²)   (the interval a future study's true effect is expected to fall in)",
+  "when": "Shows the likely range of the true effect in a new setting — the practical face of heterogeneity, unlike the CI of the mean.",
+  "assumptions": "Normally distributed true effects; needs a reasonable number of studies to be trustworthy.",
+  "pitfalls": "Very wide and unreliable when studies are few; often omitted even though it conveys heterogeneity better than I².",
+  "source": "Higgins, Thompson & Spiegelhalter 2009; IntHout et al. 2016 (BMJ Open)"
+ },
+ {
+  "id": "funnel-plot",
+  "name": "Funnel plot",
+  "category": "Small-study & publication bias",
+  "aliases": [
+   "funnel plot",
+   "funnel plots",
+   "funnel-plot asymmetry",
+   "funnel plot asymmetry"
+  ],
+  "formula": "Scatter of each study's effect (x) against its precision (y, e.g. 1/SE); a symmetric inverted funnel suggests no small-study effect",
+  "when": "A visual screen for small-study effects and possible publication bias.",
+  "assumptions": "Needs enough studies (usually ≥10) for asymmetry to be judged meaningfully.",
+  "pitfalls": "Asymmetry has many causes besides publication bias (true heterogeneity, poor methods in small trials); reading is subjective.",
+  "source": "Sterne et al. 2011 (BMJ); Cochrane Handbook §13.3"
+ },
+ {
+  "id": "eggers-test",
+  "name": "Egger's test",
+  "category": "Small-study & publication bias",
+  "aliases": [
+   "Egger's test",
+   "Eggers test",
+   "Egger test",
+   "Egger regression",
+   "Egger's regression"
+  ],
+  "formula": "Regress the standard normal deviate (effect/SE) on precision (1/SE); an intercept significantly different from 0 signals asymmetry",
+  "when": "A regression test that quantifies funnel-plot asymmetry for continuous/ratio effects.",
+  "assumptions": "Roughly ≥10 studies; a linear relation between effect size and its standard error.",
+  "pitfalls": "Low power with few studies; detects asymmetry, not its cause, and can misfire for binary outcomes (use Harbord/Peters instead).",
+  "source": "Egger et al. 1997 (BMJ)"
+ },
+ {
+  "id": "beggs-test",
+  "name": "Begg's test",
+  "category": "Small-study & publication bias",
+  "aliases": [
+   "Begg's test",
+   "Beggs test",
+   "Begg test",
+   "Begg and Mazumdar",
+   "rank correlation test"
+  ],
+  "formula": "Kendall's rank correlation (τ) between the standardized effect sizes and their variances",
+  "when": "A rank-correlation alternative to Egger's test for funnel-plot asymmetry.",
+  "assumptions": "Needs a reasonable number of studies; non-parametric, so no linearity assumption.",
+  "pitfalls": "Even lower power than Egger's test, especially with few studies or many tied ranks.",
+  "source": "Begg & Mazumdar 1994 (Biometrics)"
+ },
+ {
+  "id": "trim-and-fill",
+  "name": "Trim-and-fill",
+  "category": "Small-study & publication bias",
+  "aliases": [
+   "trim-and-fill",
+   "trim and fill",
+   "Duval and Tweedie",
+   "Duval & Tweedie"
+  ],
+  "formula": "Iteratively trims asymmetric studies, imputes their mirror-image counterparts, then re-estimates the pooled effect on the symmetrised set",
+  "when": "A sensitivity analysis that estimates how much a pooled effect might change if 'missing' studies were added back.",
+  "assumptions": "Assumes funnel asymmetry is caused by publication bias and that missing studies are symmetric mirror images.",
+  "pitfalls": "The imputed studies are not real; it performs poorly under true heterogeneity and should be read as a what-if, not a correction.",
+  "source": "Duval & Tweedie 2000 (Biometrics); Cochrane Handbook §13.3.3"
+ },
+ {
+  "id": "grade",
+  "name": "GRADE (certainty of evidence)",
+  "category": "Certainty & risk-of-bias",
+  "aliases": [
+   "GRADE approach",
+   "GRADE framework",
+   "GRADE certainty",
+   "Grading of Recommendations Assessment",
+   "certainty of evidence",
+   "quality of evidence",
+   "rated with GRADE",
+   "assessed with GRADE",
+   "GRADE criteria"
+  ],
+  "formula": "Rated High / Moderate / Low / Very low — downgraded for risk of bias, inconsistency, indirectness, imprecision, publication bias; upgraded for large effect, dose-response, plausible residual confounding",
+  "when": "The standard framework for rating how much confidence to place in a body of evidence for each outcome.",
+  "assumptions": "Assessed per outcome, not per study; RCT evidence starts High, observational starts Low.",
+  "pitfalls": "The up/down ratings involve judgement, so two teams can reach different certainty ratings for the same evidence.",
+  "source": "Guyatt et al. 2008 (BMJ); GRADE Handbook"
+ },
+ {
+  "id": "rob2",
+  "name": "RoB 2 (Cochrane risk-of-bias, RCTs)",
+  "category": "Certainty & risk-of-bias",
+  "aliases": [
+   "RoB 2",
+   "RoB2",
+   "risk of bias 2",
+   "Cochrane risk-of-bias tool",
+   "Cochrane risk of bias"
+  ],
+  "formula": "Five domains judged per outcome → overall Low risk / Some concerns / High risk of bias",
+  "when": "The current Cochrane tool for assessing risk of bias in randomized trials.",
+  "assumptions": "Applied to a specific result, following a signalling-question algorithm; for randomized designs only.",
+  "pitfalls": "The domain-to-overall algorithm is often applied inconsistently; not for non-randomized studies (use ROBINS-I).",
+  "source": "Sterne et al. 2019 (BMJ)"
+ },
+ {
+  "id": "robins-i",
+  "name": "ROBINS-I (non-randomized studies)",
+  "category": "Certainty & risk-of-bias",
+  "aliases": [
+   "ROBINS-I",
+   "ROBINS I",
+   "Risk Of Bias In Non-randomized Studies"
+  ],
+  "formula": "Seven bias domains judged against an ideal target trial → Low / Moderate / Serious / Critical risk of bias",
+  "when": "Assesses risk of bias in non-randomized studies of interventions.",
+  "assumptions": "Compares each study to a hypothetical 'target' randomized trial; confounding is a core domain.",
+  "pitfalls": "Demanding to apply and rater-dependent; a 'Low' rating is deliberately hard to earn for observational data.",
+  "source": "Sterne et al. 2016 (BMJ)"
+ },
+ {
+  "id": "newcastle-ottawa",
+  "name": "Newcastle–Ottawa Scale (NOS)",
+  "category": "Certainty & risk-of-bias",
+  "aliases": [
+   "Newcastle-Ottawa",
+   "Newcastle–Ottawa",
+   "Newcastle Ottawa",
+   "NOS scale"
+  ],
+  "formula": "Star system across Selection, Comparability and Outcome/Exposure domains — up to 9 stars",
+  "when": "A quick quality-assessment tool for cohort and case-control studies.",
+  "assumptions": "More stars = higher quality; thresholds for 'good/fair/poor' are set by the reviewer.",
+  "pitfalls": "Cut-offs are arbitrary and its inter-rater reliability is limited, so many methodologists prefer ROBINS-I.",
+  "source": "Wells et al., Ottawa Hospital Research Institute"
+ },
+ {
+  "id": "kaplan-meier",
+  "name": "Kaplan–Meier estimator",
+  "category": "Study statistic",
+  "aliases": [
+   "Kaplan-Meier",
+   "Kaplan–Meier",
+   "Kaplan Meier",
+   "product-limit estimator",
+   "survival curve",
+   "log-rank test"
+  ],
+  "formula": "Ŝ(t) = Π over t_i ≤ t of (1 − d_i / n_i)   (d_i = events, n_i = at risk at time t_i)",
+  "when": "Estimates and plots the survival function for time-to-event data; groups are compared with the log-rank test.",
+  "assumptions": "Censoring is non-informative (unrelated to prognosis).",
+  "pitfalls": "The log-rank test loses power when survival curves cross; late-time estimates are unstable as few remain at risk.",
+  "source": "Kaplan & Meier 1958 (JASA)"
+ },
+ {
+  "id": "cox-ph",
+  "name": "Cox proportional hazards",
+  "category": "Study statistic",
+  "aliases": [
+   "Cox proportional hazards",
+   "Cox regression",
+   "Cox model",
+   "proportional hazards model",
+   "proportional hazards"
+  ],
+  "formula": "h(t | x) = h₀(t) · exp(β₁x₁ + … + βₚxₚ)   (semiparametric; exp(β) = hazard ratio)",
+  "when": "The standard regression for time-to-event outcomes, giving adjusted hazard ratios.",
+  "assumptions": "Proportional hazards — covariate effects are constant over time.",
+  "pitfalls": "If proportional hazards fails the HR is misleading; check with Schoenfeld residuals or time-interaction terms.",
+  "source": "Cox 1972 (JRSS-B)"
+ },
+ {
+  "id": "chi-square",
+  "name": "Chi-square test",
+  "category": "Study statistic",
+  "aliases": [
+   "chi-square test",
+   "chi-squared test",
+   "chi square test",
+   "χ² test",
+   "Pearson chi-square",
+   "Fisher's exact test"
+  ],
+  "formula": "χ² = Σ (O − E)² / E   (O = observed, E = expected cell counts)",
+  "when": "Tests association between categorical variables in a contingency table.",
+  "assumptions": "Adequate expected cell counts (rule of thumb ≥5); use Fisher's exact test when counts are small.",
+  "pitfalls": "A significant test shows association, not effect size; it is inflated by very large samples.",
+  "source": "Pearson 1900 (Phil Mag)"
+ },
+ {
+  "id": "sensitivity-specificity",
+  "name": "Sensitivity & Specificity",
+  "category": "Study statistic",
+  "aliases": [
+   "sensitivity and specificity",
+   "sensitivity, specificity",
+   "diagnostic sensitivity",
+   "diagnostic specificity",
+   "diagnostic accuracy",
+   "true positive rate",
+   "true negative rate",
+   "positive predictive value",
+   "negative predictive value",
+   "PPV",
+   "NPV",
+   "ROC curve",
+   "area under the curve",
+   "AUC"
+  ],
+  "formula": "Sensitivity = TP / (TP + FN);   Specificity = TN / (TN + FP)",
+  "when": "The core measures of diagnostic test accuracy against a reference standard.",
+  "assumptions": "A trustworthy reference ('gold') standard and a defined positivity threshold.",
+  "pitfalls": "Both shift with the chosen cut-off, and predictive values (PPV/NPV) also depend on disease prevalence.",
+  "source": "Altman & Bland 1994 (BMJ)"
+ },
+ {
+  "id": "meta-regression",
+  "name": "Meta-regression",
+  "category": "Study statistic",
+  "aliases": [
+   "meta-regression",
+   "meta regression",
+   "metaregression"
+  ],
+  "formula": "θ_i = β₀ + β₁·x_i + …   (study-level covariates x_i modelled against the effect, usually random-effects)",
+  "when": "Explores whether study-level characteristics explain between-study heterogeneity.",
+  "assumptions": "Needs many studies (rule of thumb ≥10 per covariate); covariates are study-level, not patient-level.",
+  "pitfalls": "Prone to false positives from multiple testing and to ecological bias (aggregation fallacy) when reading patient effects from study means.",
+  "source": "Thompson & Higgins 2002 (Stat Med); Cochrane Handbook §10.11.4"
+ },
+ {
+  "id": "subgroup-analysis",
+  "name": "Subgroup analysis",
+  "category": "Study statistic",
+  "aliases": [
+   "subgroup analysis",
+   "subgroup analyses",
+   "test for subgroup differences",
+   "test for interaction"
+  ],
+  "formula": "Pool effects within subgroups, then test for a difference between them (interaction / Q_between)",
+  "when": "Asks whether the effect differs across pre-specified groups (e.g. by age, dose, risk of bias).",
+  "assumptions": "Subgroups should be pre-specified with a stated direction; differences judged by an interaction test, not by comparing p-values.",
+  "pitfalls": "Comparing whether each subgroup is 'significant' is a classic error; post-hoc subgroups inflate false positives.",
+  "source": "Cochrane Handbook §10.11.2–3"
+ },
+ {
+  "id": "leave-one-out",
+  "name": "Sensitivity / leave-one-out analysis",
+  "category": "Study statistic",
+  "aliases": [
+   "sensitivity analysis",
+   "sensitivity analyses",
+   "leave-one-out",
+   "leave one out",
+   "influence analysis"
+  ],
+  "formula": "Re-run the meta-analysis repeatedly, each time omitting one study, to see whether the pooled result depends on any single one",
+  "when": "Checks the robustness of a pooled estimate to individual studies and to analysis choices.",
+  "assumptions": "Decision rules (which studies/methods to vary) are set in advance to avoid cherry-picking.",
+  "pitfalls": "Distinct from diagnostic 'sensitivity'; if results hinge on one study, the pooled effect is fragile and should be reported as such.",
+  "source": "Cochrane Handbook §10.14"
+ }
+]

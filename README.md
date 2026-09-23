@@ -1,0 +1,268 @@
+# Evidica
+
+Evidica is a local literature-review workspace: search, screening, citations,
+and a manuscript editor in which every claim is tied to the exact passage a
+person chose, with that decision kept on record.
+
+![Synthesis tab with the Evidence Chain rail](docs/img/synthesis.png)
+
+## Why Evidica
+
+Evidica was built to run a real literature review, a project on congenital
+tricuspid valve malformation and 22q11.2 deletion (DiGeorge) syndrome. It
+started as four separate Python scripts for search, triage, PDF download, and
+open-access lookup, and grew into one shared workspace that adds citation
+management, a manuscript editor (Synthesis), and an Evidence Chain that traces
+a citation back to the reasoning behind it.
+
+It is for anyone doing research who wants one coherent workspace instead of
+tools that scatter attention and data. Everything is stored in SQLite files in
+one work folder, and the app takes a backup before schema migrations and before
+the Library is cleared or restored.
+
+Evidica does not judge whether a claim is supported, contradicted, or true. It
+takes you back to the source passages a person selected. Every evaluation and
+judgment is the user's; Evidica only records the trace.
+
+## What it does
+
+- **Overview**: project progress from the deduplicated Library (identified →
+  screened → included → PDFs). Provider and API details stay out of this view.
+- **Search**: type one query and run it across every ready database at once
+  (per-database native queries live under *Advanced*). Search History preserves
+  raw hits, unique papers, overlaps, failures, exact queries, and timestamps;
+  re-searching never wipes curation. OpenAlex needs a free API key
+  (openalex.org → Settings → API keys).
+- **Library**: tag a paper (core / keep / maybe), set its stream, *Sync ⇄
+  Obsidian* to reconcile tags with your notes, *Export* to CSV or a Markdown
+  bundle, and *Download PDFs* to fetch open-access full texts. *Index PDFs*
+  makes every downloaded PDF searchable in Find Evidence. **Active / Archived
+  / All** tidies the workspace without changing screening tags, PRISMA counts,
+  PDFs, or search provenance.
+- **Statistics glossary**: expanding an abstract shows **statistics chips**,
+  the methods found in the title and abstract by offline word matching against
+  a curated glossary of 36 methods (effect sizes, meta-analysis models,
+  heterogeneity and publication-bias tests, risk-of-bias tools, survival
+  analysis). Each chip opens a reference card with the formula, when to
+  use it, assumptions, pitfalls, and a source. It is a reading aid, not a
+  judgement: no model, no inference, no network.
+- **Synthesis**: write your own draft, select an exact claim, and create an
+  **Evidence Group**. *Find Evidence* ranks local PDF passages with BM25;
+  attaching a passage freezes its quote, page, and file hash, records a human
+  role and note, and inserts the managed citation in the same transaction.
+  Claim drift, source-file change, and manual citation edits lock review until
+  a human resolves them.
+- **Citation**: every Library paper as a finished reference (MLA / APA /
+  Chicago / Harvard / BibTeX), exportable as a `.zip` with a Markdown list
+  grouped by stream and a matching `.csv`.
+
+![Library tab with a statistics reference card open](docs/img/library.png)
+
+## Install and run
+
+Evidica is not on PyPI yet (packaging is on the roadmap). Run it from a clone.
+
+Tested on Python 3.10, 3.11, and 3.13 on macOS and Linux. The native-window
+launcher needs Python 3.11 to 3.13. A Windows launcher is included but is not
+regularly tested.
+
+```bash
+git clone https://github.com/bioarchitectonic/evidica.git
+cd evidica
+python3 -m venv .venv
+./.venv/bin/python -m pip install -r requirements.txt
+./.venv/bin/python -m evidica.cli serve
+```
+
+Evidica opens in your browser at `http://localhost:8000`. If port 8000 is in
+use, it picks the next free port.
+
+Without a terminal:
+
+- **macOS**: double-click `start_mac.command` (first run sets up the
+  environment, about a minute). `start_mac_app.command` opens the same app in
+  its own window instead of a browser tab (installs `pywebview`).
+- **Windows**: double-click `start_windows.bat`.
+
+### Try it with the synthetic demo
+
+The repository ships a fully synthetic example (fabricated papers, PDFs, and
+manuscript). Build it into an empty folder and serve from that folder; your
+real `evidica_work/` is never touched.
+
+```bash
+./.venv/bin/python -m pip install -r requirements-dev.txt
+EVIDICA_WORK_DIR=/tmp/evidica_demo ./.venv/bin/python examples/evidence-chain-demo/make_mock_evidence_chain.py
+EVIDICA_WORK_DIR=/tmp/evidica_demo ./.venv/bin/python -m evidica.cli serve
+```
+
+Open the **Synthesis** tab: the Evidence Chain rail shows four claims
+(reviewed 2 · draft 1 · needs_review 1). See
+[`examples/evidence-chain-demo/`](examples/evidence-chain-demo/) for what each
+one demonstrates.
+
+### Settings (optional)
+
+Set these in your shell profile, or enter them in the app's Settings:
+
+```bash
+export EVIDICA_EMAIL="you@your-institution.edu"   # NCBI, Crossref and Unpaywall contact
+export NCBI_API_KEY="your-key"                     # optional, raises the NCBI rate limit
+export OPENALEX_API_KEY="your-key"                 # required for OpenAlex
+export EVIDICA_WORK_DIR="$HOME/Desktop/evidica_work"
+export EVIDICA_OBSIDIAN="$HOME/path/to/your-vault" # for triage sync
+```
+
+Values entered in the app's Settings are stored in
+`evidica_work/evidica_settings.json` (file mode 600). That file and the whole
+`evidica_work/` folder are git-ignored; environment variables override it.
+
+### Command line
+
+```bash
+python -m evidica.cli search "hand hygiene adherence" --stream s1
+python -m evidica.cli triage-sync
+python -m evidica.cli download --triage core
+python -m evidica.cli status
+python -m evidica.cli serve
+```
+
+## Coverage boundaries
+
+Evidica federates **PubMed, OpenAlex, and Europe PMC**. Crossref only fills
+missing DOI-associated metadata in the background. This is open-coverage
+retrieval, not a claim of publication-complete retrieval. Licensed databases
+such as Embase, CENTRAL, Scopus, and Web of Science require institutional
+entitlements and are intentionally outside this build.
+
+Provider relevance ranks are preserved in Search History and are never blended
+into one invented score. Exact PMID, normalized DOI, and provider-native IDs
+can collapse automatically; title/author/year similarity only creates a human
+review candidate. Repeated appearances remain attached to every originating
+run until that review is resolved. See [`COVERAGE_BETA.md`](COVERAGE_BETA.md)
+for the data and audit contract.
+
+## Evidence Chain
+
+An Evidence Group is a versioned claim anchor plus one or more frozen passage
+snapshots. The chain records compact discovery provenance (`search run →
+provider query/rank → dedup state`), the exact PDF passage and file SHA-256,
+its managed citation cluster, and the named local actor's decision history.
+
+Review remains human-only: Evidica does not infer support, contradiction, or
+truth. A group can be marked **Reviewed** only when its claim and citation are
+anchored, it has at least one current source snapshot, and every evidence link
+has a classified role. The append-only event ledger is SHA-256 hash-linked and
+**tamper-evident**, not an authentication or tamper-proof security system.
+
+**Export audit** produces a ZIP with JSON, Markdown, a Korean-capable PDF, and
+a SHA-256 manifest. Provider raw payloads and source PDFs are intentionally
+excluded. See [`EVIDENCE_CHAIN.md`](EVIDENCE_CHAIN.md) for the schema, API,
+and audit contract.
+
+## Manual PDF → evidence workflow
+
+Publishers and library portals often block automated full-text retrieval.
+Evidica treats manual attachment as a first-class path rather than a failure:
+
+1. Retrieve the PDF through a route you are authorised to use.
+2. Open **Synthesis → PDF sources** and choose one route:
+   - **From Library**: attach it to an existing Library paper.
+   - **Upload PDF directly**: keep it as a Manuscript-only source without
+     creating a placeholder Library paper.
+3. Evidica stores Direct PDFs by SHA-256, reuses identical uploads, and
+   extracts searchable passages with their page coordinates locally.
+4. Write or select a passage in the editor and choose **Find Evidence**.
+5. Before a Direct PDF is cited for the first time, confirm its proposed title
+   and authors. Year, journal, and DOI are optional; an unknown year is `n.d.`.
+
+Results are lexical retrieval, not generated answers. Each result preserves the
+exact extracted text, PDF page, and highlight rectangles. Image-only scans are
+marked **Needs OCR** and are not silently treated as searchable evidence. If an
+explicit PMID or DOI in a Direct PDF exactly matches a Library paper, Evidica
+offers a user-approved **Link**; it never links by title guesswork.
+
+## Data and network
+
+Your Library, manuscript drafts, passage index, and PDFs stay in the work
+folder on your machine (`evidica_work/` by default): `evidica.db`,
+`evidica_manuscripts.db`, and the rebuildable `evidica_index.db`.
+
+There is no language model inside Evidica, no telemetry, and no account.
+Network requests go only to:
+
+- the literature providers you search: NCBI E-utilities (PubMed), OpenAlex,
+  Europe PMC; Crossref for DOI metadata; Unpaywall for open-access locations;
+- the open-access locations those services return, when you download PDFs;
+- Google Fonts, for three UI web fonts. These will be bundled (see Roadmap);
+  offline, the UI falls back to system fonts.
+
+## How this was built
+
+Evidica's code, tests, and documentation were generated and iterated with the
+help of several large language models. The feature ideas, data schemas,
+architecture, and the documents that need a human voice (this README among
+them) were planned and written by the developer; the models carried out those
+incremental plans, and many revisions went back and forth between the models
+and the developer.
+
+Every feature in Evidica (search, triage, citation import and export,
+settings, Obsidian sync, the statistics glossary, the Synthesis editor, and the
+Evidence Chain) was planned and designed by the developer, as were the first
+drafts of the documents. The decision to make no AI API calls inside Evidica is
+the developer's: the app is local-first, fully traceable, and deterministic in
+its outputs, because a scientific manuscript has to be defensible and a mistake
+in the reasoning behind a citation is costly. Only code generation, the
+implementation of each component, and the corresponding revisions were
+assisted by the models. VS Code and a simplification audit (the "ponytail"
+pass) were the main developer tools.
+
+Timeline: the first build started in May 2026 with OpenAI Codex (GPT-5.5) in
+VS Code. v1.0.0 was polished with Claude Code (Opus 4.8) and submitted to the
+OpenAI Codex developers' meetup in Seoul on 4 July 2026 for a short open demo.
+Development then moved to Claude Cowork. Later versions used GPT-5.6 to
+implement the code for each architectural step, Opus 5 for smaller agentic
+tasks, and Fable 5 for the final audits; the developer documented each feature
+while running the real literature review.
+
+Human review: every increment was reviewed and revised by the developer before
+the next one, the test suite runs on every build (235 tests at 1.2.4), a
+simplification audit preceded this release, each UI flow was tested by hand,
+and the app was used on the developer's own literature review. The real-use
+record on Zenodo was produced from that corpus; its claim sentences were
+written for the record and are not the clinical manuscript itself.
+
+## Roadmap
+
+- Packaging: `pyproject.toml`, `pip install evidica`, supported Python
+  versions, continuous integration.
+- Bundle the UI fonts, removing the only third-party request the UI makes.
+- Split the two largest modules (`evidica/db.py`, `evidica/web/app.py`) and the
+  single-file UI into reviewable units; docstrings for the public functions.
+- Evidence Manifest tooling: `evidica manifest` (project an audit export into
+  a manifest) and `evidica verify`, with a JSON Schema and test vectors.
+- A general user guide and a documentation site; CONTRIBUTING and
+  CODE_OF_CONDUCT.
+
+## History
+
+Evidica was developed privately from May to September 2026. Version 1.2.4 is
+the first public release. Its application logic is unchanged from the last
+private build (1.2.3); the release adds the MIT license, public documentation,
+a test-isolation fix, and one CSS fix. See [`HISTORY.md`](HISTORY.md).
+
+## How to cite
+
+See [`CITATION.cff`](CITATION.cff). The record format Evidica exports to is
+published separately:
+
+- Han, J.-P. (2026). *Evidica Evidence Manifest specification, version 0.1.*
+  Zenodo. https://doi.org/10.5281/zenodo.22482618
+- Han, J.-P. (2026). *Evidica Evidence Manifest, version 0.1, real-use example
+  (retrospective anchoring).* Zenodo. https://doi.org/10.5281/zenodo.22489230
+
+## License
+
+MIT. See [`LICENSE`](LICENSE). The Evidica name and logo are not covered by the
+MIT license. Third-party components keep their own licenses; see
+[`THIRD_PARTY.md`](THIRD_PARTY.md).
