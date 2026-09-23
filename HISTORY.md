@@ -35,7 +35,7 @@ snapshots; the ones marked (external) are also held by a third party.
   real-use example published on Zenodo
   ([10.5281/zenodo.22482618](https://doi.org/10.5281/zenodo.22482618),
   [10.5281/zenodo.22489230](https://doi.org/10.5281/zenodo.22489230)).
-- **2026-09**: **1.2.4**: first public release. Application logic unchanged
+- **2026-09-22**: **1.2.4**: first public release. Application logic unchanged
   from 1.2.3; adds the MIT license, public documentation, a test-isolation fix
   (tests could wipe a database inherited through `EVIDICA_DB`), and one UI fix
   (the Evidence Chain summary row).
