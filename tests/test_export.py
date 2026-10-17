@@ -259,3 +259,18 @@ def test_export_citations_bibtex_keys_unique(tmp_path, monkeypatch):
     keys = [line.split("{", 1)[1].rstrip(",") for line in bib.splitlines() if line.startswith("@")]
     assert keys == ["lee2020", "lee2020a", "lee2020b"]
     assert "lee2020a" in csv_text and "lee2020b" in csv_text   # CSV carries the same keys
+
+
+def test_export_pdf_holds_the_markdown_papers(tmp_path, monkeypatch):
+    import pdfplumber
+    appmod.pipe.db.upsert_paper(Paper(pmid="91555001", title="손 위생 감사 PDFX.", authors="Kim S",
+                                      year=2024, triage_tag="core", stream="s2"))
+    appmod.pipe.db.upsert_paper(Paper(pmid="91555002", title="Untagged PDFX.", authors="Lee J",
+                                      year=2024, stream="s2"))
+    target = tmp_path / "lib.pdf"
+    monkeypatch.setattr(appmod, "_choose_save_path", lambda default="x", default_dir=None: str(target))
+    r = client.post("/api/export?format=pdf&search=PDFX").json()
+    assert r["count"] == 1 and target.read_bytes().startswith(b"%PDF")
+    with pdfplumber.open(target) as pdf:
+        text = "\n".join(page.extract_text() or "" for page in pdf.pages)
+    assert "손 위생 감사" in text and "Untagged" not in text   # same selection as .md

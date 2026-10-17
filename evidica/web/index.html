@@ -739,6 +739,7 @@
             <div id="exportMenu" style="display:none;position:absolute;right:0;top:100%;margin-top:4px;background:#fff;border:1px solid #d8d8d8;border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.12);z-index:20;min-width:160px;overflow:hidden">
               <button id="exportMd"  style="display:block;width:100%;text-align:left;padding:9px 13px;border:0;background:none;cursor:pointer;font:inherit">Markdown (.md)</button>
               <button id="exportCsv" style="display:block;width:100%;text-align:left;padding:9px 13px;border:0;background:none;cursor:pointer;font:inherit">CSV (.csv)</button>
+              <button id="exportPdf" style="display:block;width:100%;text-align:left;padding:9px 13px;border:0;background:none;cursor:pointer;font:inherit">PDF (.pdf)</button>
             </div>
           </span>
           <button class="btn ghost" id="archiveManageBtn">Manage archive</button>
@@ -2075,8 +2076,8 @@ document.addEventListener('click',()=>{const m=$('#exportMenu');if(m)m.style.dis
 async function doExport(fmt){
   $('#exportMenu').style.display='none';
   const p=exportFilters();p.set('format',fmt);
-  // Markdown is a working-set export; the All-scope CSV is the audit export.
-  if(fmt==='md')p.set('scope','active');
+  // Markdown and PDF are working-set exports; the All-scope CSV is the audit export.
+  if(fmt!=='csv')p.set('scope','active');
   toast('Choose where to save…');               // native Save dialog (name + location)
   const r=await api('/api/export?'+p.toString(),{method:'POST'});
   if(r.cancelled)return;
@@ -2085,6 +2086,7 @@ async function doExport(fmt){
 }
 $('#exportMd').onclick=()=>doExport('md');
 $('#exportCsv').onclick=()=>doExport('csv');
+$('#exportPdf').onclick=()=>doExport('pdf');
 $('#dlBtn').onclick=async()=>{
   if(!PDF_SELECT_MODE){
     PDF_SELECT_MODE=true;

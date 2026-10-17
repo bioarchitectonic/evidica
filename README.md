@@ -35,10 +35,10 @@ judgment is the user's; Evidica only records the trace.
   (openalex.org → Settings → API keys).
 - **Library**: tag a paper (core / keep / maybe), set its stream, *Sync ⇄
   Obsidian* to reconcile tags with your notes, *Export* to CSV or a Markdown
-  bundle, and *Download PDFs* to fetch open-access full texts. *Index PDFs*
-  makes every downloaded PDF searchable in Find Evidence. **Active / Archived
-  / All** tidies the workspace without changing screening tags, PRISMA counts,
-  PDFs, or search provenance.
+  bundle (also as one PDF), and *Download PDFs* to fetch open-access full
+  texts. *Index PDFs* makes every downloaded PDF searchable in Find Evidence.
+  **Active / Archived / All** tidies the workspace without changing screening
+  tags, PRISMA counts, PDFs, or search provenance.
 - **Statistics glossary**: expanding an abstract shows **statistics chips**,
   the methods found in the title and abstract by offline word matching against
   a curated glossary of 36 methods (effect sizes, meta-analysis models,

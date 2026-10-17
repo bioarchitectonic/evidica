@@ -58,6 +58,7 @@ evidence_chain = EvidenceChainStore(manuscripts)
 HERE = Path(__file__).parent
 # The UI fonts ship with Evidica (assets/fonts, SIL OFL 1.1): no font CDN.
 app.mount("/fonts", StaticFiles(directory=HERE.parent / "assets" / "fonts"), name="fonts")
+KR_FONT = HERE.parent / "assets" / "fonts" / "NotoSansKR-Regular.ttf"   # PDF exports
 JOBS: dict[str, dict] = {}
 EVIDENCE_FILE_HASH_CACHE: dict[str, tuple[int, int, str]] = {}
 
@@ -974,7 +975,6 @@ def verify_evidence_chain():
 @app.get("/api/manuscript/evidence-chain/export")
 def export_evidence_chain(format: str = "zip"):
     data = evidence_chain.export_data(current_hashes=_current_document_hashes())
-    font_path = HERE.parent / "assets" / "fonts" / "NotoSansKR-Regular.ttf"
     if format == "json":
         return data
     if format == "markdown":
@@ -982,14 +982,14 @@ def export_evidence_chain(format: str = "zip"):
                         headers={"Content-Disposition":
                                  'attachment; filename="evidence-chain.md"'})
     if format == "pdf":
-        return Response(evidence_chain_pdf(data, font_path),
+        return Response(evidence_chain_pdf(data, KR_FONT),
                         media_type="application/pdf",
                         headers={"Content-Disposition":
                                  'attachment; filename="evidence-chain.pdf"'})
     if format != "zip":
         return JSONResponse({"error": "format must be zip, json, markdown, or pdf"},
                             status_code=400)
-    return Response(evidence_chain_zip(data, font_path),
+    return Response(evidence_chain_zip(data, KR_FONT),
                     media_type="application/zip",
                     headers={"Content-Disposition":
                              'attachment; filename="evidica-evidence-chain.zip"'})
@@ -1014,9 +1014,8 @@ def save_evidence_chain():
     if path.suffix.lower() != ".zip":
         path = path.with_suffix(".zip")
     data = evidence_chain.export_data(current_hashes=_current_document_hashes())
-    font_path = HERE.parent / "assets" / "fonts" / "NotoSansKR-Regular.ttf"
     try:
-        path.write_bytes(evidence_chain_zip(data, font_path))
+        path.write_bytes(evidence_chain_zip(data, KR_FONT))
     except OSError as exc:
         return JSONResponse({"error": f"Couldn't write {path}: {exc}"}, status_code=500)
     return {"path": str(path), "groups": len(data["groups"])}
@@ -1547,7 +1546,8 @@ def export_files(format: str = "md", stream: str = None, triage: str = None,
     """Export the current (filtered) Library view via a native Save dialog.
     format='csv' -> one .csv of EVERY paper in view (incl. an APA citation column).
     format='md'  -> a .zip of per-stream paper notes (triaged only; round-trips
-                    through Import/Sync). Untriaged papers are dropped."""
+                    through Import/Sync). Untriaged papers are dropped.
+    format='pdf' -> the same papers and fields as the .md bundle, as one .pdf."""
     if scope not in {"active", "archived", "all"}:
         return JSONResponse({"error": "scope must be active, archived, or all"},
                             status_code=400)
@@ -1563,7 +1563,8 @@ def export_files(format: str = "md", stream: str = None, triage: str = None,
     if not papers:
         return {"error": ("No papers in the current view to export." if format == "csv"
                           else "No triaged papers in the current view to export.")}
-    default = "evidica_library.csv" if format == "csv" else "evidica_export.zip"
+    ext = {"csv": ".csv", "pdf": ".pdf"}.get(format, ".zip")
+    default = "evidica_export.zip" if ext == ".zip" else "evidica_library" + ext
     try:
         chosen = _choose_save_path(default, WORK_DIR / "library")
     except Exception as exc:
@@ -1571,16 +1572,17 @@ def export_files(format: str = "md", stream: str = None, triage: str = None,
     if not chosen:
         return {"cancelled": True}
     path = Path(chosen)
+    if path.suffix.lower() != ext:
+        path = path.with_suffix(ext)
     try:
         if format == "csv":
-            if path.suffix.lower() != ".csv":
-                path = path.with_suffix(".csv")
             path.write_text(pipe.export.to_csv(papers), encoding="utf-8")
+            return {"path": str(path), "count": len(papers)}
+        if format == "pdf":
+            path.write_bytes(pipe.export.to_pdf(papers, KR_FONT))
             return {"path": str(path), "count": len(papers)}
         files = pipe.export.to_markdown(papers)
         files["README.md"] = pipe.export.readme()        # explains the bundle
-        if path.suffix.lower() != ".zip":
-            path = path.with_suffix(".zip")
         with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
             for fname, content in files.items():
                 z.writestr(fname, content)

@@ -923,22 +923,14 @@ def evidence_chain_pdf(data: dict, font_path: str | Path | None = None) -> bytes
         from reportlab.lib.pagesizes import A4
         from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
         from reportlab.lib.units import mm
-        from reportlab.pdfbase import pdfmetrics
-        from reportlab.pdfbase.cidfonts import UnicodeCIDFont
-        from reportlab.pdfbase.ttfonts import TTFont
         from reportlab.platypus import (PageBreak, Paragraph, SimpleDocTemplate,
                                         Spacer)
     except ImportError as exc:  # pragma: no cover - packaging guard
         raise RuntimeError("PDF export requires reportlab.") from exc
     from xml.sax.saxutils import escape
+    from .util import pdf_font
 
-    font_name = "EvidenceChainKR"
-    path = Path(font_path) if font_path else None
-    if path and path.is_file():
-        pdfmetrics.registerFont(TTFont(font_name, str(path)))
-    else:
-        font_name = "HYSMyeongJo-Medium"
-        pdfmetrics.registerFont(UnicodeCIDFont(font_name))
+    font_name = pdf_font(font_path)
     styles = getSampleStyleSheet()
     title = ParagraphStyle("EvidenceTitle", parent=styles["Title"],
                            fontName=font_name, fontSize=20, leading=26,

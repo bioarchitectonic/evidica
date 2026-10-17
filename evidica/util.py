@@ -78,6 +78,20 @@ def find_free_port(preferred: int, host: str = "127.0.0.1", tries: int = 20) -> 
     return preferred
 
 
+def pdf_font(font_path=None) -> str:
+    """Register the bundled Korean-capable font with reportlab for PDF exports and
+    return its name; without the file, fall back to a built-in CID font."""
+    from pathlib import Path
+    from reportlab.pdfbase import pdfmetrics
+    from reportlab.pdfbase.cidfonts import UnicodeCIDFont
+    from reportlab.pdfbase.ttfonts import TTFont
+    if font_path and Path(font_path).is_file():
+        pdfmetrics.registerFont(TTFont("EvidicaKR", str(font_path)))
+        return "EvidicaKR"
+    pdfmetrics.registerFont(UnicodeCIDFont("HYSMyeongJo-Medium"))
+    return "HYSMyeongJo-Medium"
+
+
 def instance_id() -> str:
     """Short id of this Evidica install folder (sent as `X-Evidica-Instance`).
 

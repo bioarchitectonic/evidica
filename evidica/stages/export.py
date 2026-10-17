@@ -132,7 +132,10 @@ class ExportStage(Stage):
                 continue
             groups.setdefault(p.get("stream") or "unsorted", []).append(p)
         files = {}
-        for sid, ps in groups.items():
+        order = [s["id"] for s in get_streams()]            # streams in Settings order
+        for sid in sorted(groups, key=lambda s: (s == "unsorted",
+                                                 order.index(s) if s in order else len(order))):
+            ps = groups[sid]
             if sid == "unsorted":
                 files["unsorted.md"] = self._render("Unsorted", ps)
                 continue
@@ -142,6 +145,45 @@ class ExportStage(Stage):
             fname = f"{sid}.md" if label == sid else f"{sid}_{_slug(label)}.md"
             files[fname] = self._render(label, ps)
         return files
+
+    def to_pdf(self, papers, font_path=None) -> bytes:
+        """The Markdown export (triaged papers, one section per stream) as one PDF:
+        #/## headings, '- **Key:** value' lines and paragraphs, a page per stream.
+        Links stay clickable; bold markers are dropped."""
+        from xml.sax.saxutils import escape
+        from reportlab.lib.pagesizes import A4
+        from reportlab.lib.styles import ParagraphStyle
+        from reportlab.lib.units import mm
+        from reportlab.platypus import PageBreak, Paragraph, SimpleDocTemplate, Spacer
+        from ..util import pdf_font
+
+        body = ParagraphStyle("body", fontName=pdf_font(font_path), fontSize=9.5,
+                              leading=14, spaceAfter=3)
+        item = ParagraphStyle("item", parent=body, leftIndent=10, spaceAfter=1)
+        h1 = ParagraphStyle("h1", parent=body, fontSize=18, leading=24, spaceAfter=8)
+        h2 = ParagraphStyle("h2", parent=body, fontSize=12, leading=17, spaceBefore=6)
+        story = []
+        for line in "\n".join(self.to_markdown(papers).values()).splitlines():
+            text = escape(line.replace("**", ""), {'"': "&quot;"})
+            text = re.sub(r"\[(.+?)\]\((https?://.+)\)$",
+                          r'<a href="\2" color="#375a6b">\1</a>', text)
+            if line.startswith("# "):
+                if story:
+                    story.append(PageBreak())
+                story.append(Paragraph(text[2:], h1))
+            elif line.startswith("## "):
+                story.append(Paragraph(text[3:], h2))
+            elif line.startswith("- "):
+                story.append(Paragraph(text[2:], item))
+            elif line.strip() == "---":
+                story.append(Spacer(1, 3 * mm))
+            elif line.strip():
+                story.append(Paragraph(text, body))
+        out = io.BytesIO()
+        SimpleDocTemplate(out, pagesize=A4, leftMargin=18 * mm, rightMargin=18 * mm,
+                          topMargin=18 * mm, bottomMargin=18 * mm,
+                          title="Evidica library export").build(story)
+        return out.getvalue()
 
     def citations(self, papers, style="apa") -> list:
         """One reference per paper, in `style`. BibTeX keys (surname + year) are
