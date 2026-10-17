@@ -24,18 +24,16 @@ which are **not** covered by Evidica's license and keep their own terms.
 
 | Font | License | Use |
 |------|---------|-----|
-| Noto Sans KR | SIL Open Font License 1.1 | Evidence Chain Korean PDF audit export |
+| Noto Sans KR | SIL Open Font License 1.1 | Korean text in PDF exports |
+| Source Serif 4 | SIL Open Font License 1.1 | UI headings |
+| Inter | SIL Open Font License 1.1 | UI text |
+| IBM Plex Mono | SIL Open Font License 1.1 | UI numbers and code |
 
-The complete Noto Sans KR license is bundled at
-`evidica/assets/fonts/OFL-NotoSansKR.txt`.
-
-## Web fonts (loaded at runtime from Google Fonts; not redistributed here)
-
-| Font | License |
-|------|---------|
-| Source Serif 4 | SIL Open Font License 1.1 |
-| Inter | SIL Open Font License 1.1 |
-| IBM Plex Mono | SIL Open Font License 1.1 |
+The complete license of each font is bundled next to it in
+`evidica/assets/fonts/` (`OFL-NotoSansKR.txt`, `OFL-SourceSerif4.txt`,
+`OFL-Inter.txt`, `OFL-IBMPlexMono.txt`). The three UI fonts are unmodified
+files from the google/fonts repository (commit
+`47d54ca1ebb14fd864695f1d39dc734f39017c33`), renamed only on disk.
 
 ## External services (used over the network; no code bundled)
 

@@ -95,3 +95,12 @@ def test_stats_methods_and_detection_endpoints():
     assert client.get("/api/papers/nope/stats-methods").status_code == 404
     # /api/papers stays untouched (no per-row detection cost on Library/Citation)
     assert "stats_methods" not in client.get("/api/papers").json()[0]
+
+def test_ui_fonts_are_bundled():
+    html = client.get("/").text
+    assert "fonts.googleapis.com" not in html and "fonts.gstatic.com" not in html
+    for name in ("SourceSerif4-Variable.ttf", "Inter-Variable.ttf",
+                 "IBMPlexMono-Regular.ttf", "IBMPlexMono-Medium.ttf"):
+        assert f"/fonts/{name}" in html
+        r = client.get(f"/fonts/{name}")
+        assert r.status_code == 200 and r.content[:4] == b"\x00\x01\x00\x00"

@@ -193,9 +193,10 @@ Network requests go only to:
 
 - the literature providers you search: NCBI E-utilities (PubMed), OpenAlex,
   Europe PMC; Crossref for DOI metadata; Unpaywall for open-access locations;
-- the open-access locations those services return, when you download PDFs;
-- Google Fonts, for three UI web fonts. These will be bundled (see Roadmap);
-  offline, the UI falls back to system fonts.
+- the open-access locations those services return, when you download PDFs.
+
+The UI fonts ship with Evidica, so the interface itself makes no third-party
+request.
 
 ## How this was built
 
@@ -236,7 +237,6 @@ written for the record and are not the clinical manuscript itself.
 
 - Packaging: `pyproject.toml`, `pip install evidica`, supported Python
   versions, continuous integration.
-- Bundle the UI fonts, removing the only third-party request the UI makes.
 - Split the two largest modules (`evidica/db.py`, `evidica/web/app.py`) and the
   single-file UI into reviewable units; docstrings for the public functions.
 - Evidence Manifest tooling: `evidica manifest` (project an audit export into

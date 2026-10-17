@@ -23,6 +23,7 @@ from typing import Optional
 from fastapi import FastAPI, Request
 from fastapi.responses import (HTMLResponse, JSONResponse, FileResponse,
                                StreamingResponse, Response)
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from starlette.concurrency import run_in_threadpool
 
@@ -55,6 +56,8 @@ evidence_index = EvidenceIndex(INDEX_DB_PATH)
 manuscripts = ManuscriptStore(MANUSCRIPT_DB_PATH)
 evidence_chain = EvidenceChainStore(manuscripts)
 HERE = Path(__file__).parent
+# The UI fonts ship with Evidica (assets/fonts, SIL OFL 1.1): no font CDN.
+app.mount("/fonts", StaticFiles(directory=HERE.parent / "assets" / "fonts"), name="fonts")
 JOBS: dict[str, dict] = {}
 EVIDENCE_FILE_HASH_CACHE: dict[str, tuple[int, int, str]] = {}
 
