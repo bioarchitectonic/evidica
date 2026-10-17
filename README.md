@@ -6,6 +6,10 @@ person chose, with that decision kept on record.
 
 ![Synthesis tab with the Evidence Chain rail](docs/img/synthesis.png)
 
+https://github.com/user-attachments/assets/95c75409-cfee-434e-a4e4-a9329c2948da
+
+*Walkthrough (22 s), recorded at 1.2.4.*
+
 ## Why Evidica
 
 Evidica was built to run a real literature review, a project on congenital
