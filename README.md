@@ -225,10 +225,13 @@ OpenAI Codex developers' meetup in Seoul on 4 July 2026 for a short open demo.
 Development then moved to Claude Cowork. Later versions used GPT-5.6 to
 implement the code for each architectural step, Opus 5 for smaller agentic
 tasks, and Fable 5 for the final audits; the developer documented each feature
-while running the real literature review.
+while running the real literature review. For 1.2.5, the developer set the
+scope and reviewed each change as a separate patch; Claude (Opus 5.5)
+implemented and tested the patches, Fable 5.1 reviewed the release checks, and
+the developer ran the build locally before publishing.
 
 Human review: every increment was reviewed and revised by the developer before
-the next one, the test suite runs on every build (235 tests at 1.2.4), a
+the next one, the test suite runs on every build (240 tests at 1.2.5), a
 simplification audit preceded this release, each UI flow was tested by hand,
 and the app was used on the developer's own literature review. The real-use
 record on Zenodo was produced from that corpus; its claim sentences were
@@ -251,11 +254,18 @@ Evidica was developed privately from May to September 2026. Version 1.2.4 is
 the first public release. Its application logic is unchanged from the last
 private build (1.2.3); the release adds the MIT license, public documentation,
 a test-isolation fix, and one CSS fix. See [`HISTORY.md`](HISTORY.md).
+Changes since then are listed in [`CHANGELOG.md`](CHANGELOG.md).
 
 ## How to cite
 
-See [`CITATION.cff`](CITATION.cff). The record format Evidica exports to is
-published separately:
+See [`CITATION.cff`](CITATION.cff). To cite Evidica, use the DOI that covers
+all versions; it always resolves to the latest release:
+
+- Han, J.-P. (2026). *Evidica: a local literature-review workspace with
+  claim-level evidence records.* Zenodo. https://doi.org/10.5281/zenodo.22949795
+
+Each release also has its own DOI on Zenodo, for citing the exact version you
+used. The record format Evidica exports to is published separately:
 
 - Han, J.-P. (2026). *Evidica Evidence Manifest specification, version 0.1.*
   Zenodo. https://doi.org/10.5281/zenodo.22482618

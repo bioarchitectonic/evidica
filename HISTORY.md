@@ -1,5 +1,7 @@
 # History
 
+Public releases, 1.2.4 onwards, are listed in [`CHANGELOG.md`](CHANGELOG.md).
+
 Evidica was developed privately from May to September 2026. This file records
 that period so the public history, which starts with the first commit of this
 repository, can be read in context. Dates come from the author's dated version
