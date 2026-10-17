@@ -290,6 +290,7 @@ class Database:
 
     # ---- schema / migration -----------------------------------------
     def init(self):
+        Path(self.path).parent.mkdir(parents=True, exist_ok=True)
         with self.conn() as c:
             legacy_papers = c.execute(
                 "SELECT 1 FROM sqlite_master "
