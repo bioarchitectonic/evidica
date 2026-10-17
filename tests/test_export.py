@@ -242,3 +242,20 @@ def test_set_stream_endpoint():
     assert client.post("/api/papers/93456789/stream?stream=").json()["stream"] is None
     assert client.post("/api/papers/93456789/stream?stream=nope").status_code == 400
     assert client.post("/api/papers/00000000/stream?stream=s2").status_code == 404
+
+
+def test_export_citations_bibtex_keys_unique(tmp_path, monkeypatch):
+    for pmid, title in (("91444001", "First."), ("91444002", "Second."), ("91444003", "Third.")):
+        appmod.pipe.db.upsert_paper(Paper(pmid=pmid, title=title, authors="Lee J",
+                                          year=2020, triage_tag="core", stream="s2"))
+    target = tmp_path / "refs.zip"
+    monkeypatch.setattr(appmod, "_choose_save_path", lambda default="x", default_dir=None: str(target))
+    r = client.post("/api/export-citations",
+                    json={"pmids": ["91444001", "91444002", "91444003"], "style": "bibtex"}).json()
+    assert r["inside"] == ["refs.bib", "refs.csv"]
+    with zipfile.ZipFile(target) as z:
+        bib = z.read("refs.bib").decode("utf-8")
+        csv_text = z.read("refs.csv").decode("utf-8")
+    keys = [line.split("{", 1)[1].rstrip(",") for line in bib.splitlines() if line.startswith("@")]
+    assert keys == ["lee2020", "lee2020a", "lee2020b"]
+    assert "lee2020a" in csv_text and "lee2020b" in csv_text   # CSV carries the same keys

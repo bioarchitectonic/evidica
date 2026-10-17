@@ -14,6 +14,7 @@ import csv
 import io
 import re
 from datetime import date
+from string import ascii_lowercase
 
 from .base import Stage
 from .. import __version__
@@ -84,14 +85,15 @@ class ExportStage(Stage):
         out = io.StringIO()
         w = csv.DictWriter(out, fieldnames=fields)
         w.writeheader()
-        for p in papers:                          # CSV includes ALL papers given
+        refs = self.citations(papers, style) if "citation" in fields else []
+        for i, p in enumerate(papers):            # CSV includes ALL papers given
             identity = self._identity_fields(p)
             row = {k: identity.get(k, p.get(k))
                    for k in fields if k not in ("queries", "citation")}
             if "queries" in fields:
                 row["queries"] = "; ".join(queries_from_raw(p.get("raw")))
             if "citation" in fields:
-                row["citation"] = cite(p, style)  # a reference per row, in `style`
+                row["citation"] = refs[i]         # a reference per row, in `style`
             w.writerow(row)
         return out.getvalue()
 
@@ -141,8 +143,27 @@ class ExportStage(Stage):
             files[fname] = self._render(label, ps)
         return files
 
+    def citations(self, papers, style="apa") -> list:
+        """One reference per paper, in `style`. BibTeX keys (surname + year) are
+        made unique within the export: lee2020, lee2020a, lee2020b, ..."""
+        refs = [cite(p, style) for p in papers]
+        if style == "bibtex":
+            seen: dict[str, int] = {}
+            for i, ref in enumerate(refs):
+                key = ref[ref.index("{") + 1:ref.index(",")]
+                n = seen[key] = seen.get(key, -1) + 1
+                if n:   # ponytail: a..z, then 27, 28, ...; plenty for one export
+                    suffix = ascii_lowercase[n - 1] if n <= 26 else str(n)
+                    refs[i] = ref.replace("{%s," % key, "{%s%s," % (key, suffix), 1)
+        return refs
+
+    def to_bibtex(self, papers) -> str:
+        """A .bib file of the given papers, keys unique within the file."""
+        return "\n\n".join(self.citations(papers, "bibtex")) + "\n"
+
     def to_markdown_citations_single(self, papers, style="apa") -> str:
-        """One markdown document of references, grouped by stream as ## sections."""
+        """One markdown document of references, grouped by stream as ## sections
+        (BibTeX goes to a .bib file instead: to_bibtex)."""
         labels = {s["id"]: (s.get("label") or s["id"]) for s in get_streams()}
         order = [s["id"] for s in get_streams()]
         groups: dict[str, list] = {}
@@ -156,13 +177,9 @@ class ExportStage(Stage):
                 continue
             out.append(f"## {'Unsorted' if sid == 'unsorted' else labels.get(sid, sid)}")
             out.append("")
-            if style == "bibtex":
-                for p in ps:
-                    out += [cite(p, style), ""]
-            else:
-                for i, p in enumerate(ps, 1):
-                    out.append(f"{i}. {cite(p, style)}")
-                out.append("")
+            for i, p in enumerate(ps, 1):
+                out.append(f"{i}. {cite(p, style)}")
+            out.append("")
         return "\n".join(out).rstrip() + "\n"
 
     def _render(self, title, papers) -> str:
