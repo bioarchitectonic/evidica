@@ -187,7 +187,8 @@ def test_export_citations_bundle_drops_untagged(tmp_path, monkeypatch):
         assert "References — APA" in md
         assert "Lee" in md and "Kim" not in md                  # only the tagged paper
         csv_text = z.read("myrefs.csv").decode("utf-8")
-        assert "citation" in csv_text.splitlines()[0] and "Lee" in csv_text
+        assert csv_text.splitlines()[0] == "stream,paper_id,pmid,doi,citation"
+        assert "Lee" in csv_text
 
 
 def test_export_citations_style_flows_to_md(tmp_path, monkeypatch):

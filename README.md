@@ -54,7 +54,7 @@ judgment is the user's; Evidica only records the trace.
   a human resolves them.
 - **Citation**: every Library paper as a finished reference (MLA / APA /
   Chicago / Harvard / BibTeX), exportable as a `.zip` with a Markdown list
-  grouped by stream and a matching `.csv`.
+  grouped by stream and a references-only `.csv` (stream, IDs, citation).
 
 ![Library tab with a statistics reference card open](docs/img/library.png)
 

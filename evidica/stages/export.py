@@ -35,6 +35,9 @@ CSV_FIELDS = ["paper_id", "pmid", "pmcid", "doi", "openalex_id",
               "title", "authors", "journal", "year",
               "stream", "triage_tag", "pdf_status", "pdf_source", "pdf_path",
               "archived_at", "queries", "citation", "abstract"]
+# The Citation tab's export holds references only; the full table above is the
+# Library export, so the two do not overlap.
+CITATION_CSV_FIELDS = ["stream", "paper_id", "pmid", "doi", "citation"]
 
 
 class ExportStage(Stage):

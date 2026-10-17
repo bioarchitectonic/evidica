@@ -1593,9 +1593,11 @@ def export_files(format: str = "md", stream: str = None, triage: str = None,
 def export_citations(req: CiteExportReq):
     """References export (Citation tab). Two passes drop the papers that can't be
     placed: first No Tag = Drop (no triage), then No Stream = Drop (references are
-    grouped by stream). Writes ONE .zip holding a markdown reference list + a .csv,
-    both named after the zip and both in the chosen citation `style`."""
+    grouped by stream). Writes ONE .zip holding a markdown reference list + a
+    references-only .csv (CITATION_CSV_FIELDS), both named after the zip and both
+    in the chosen citation `style`."""
     from ..stages.cite import STYLES
+    from ..stages.export import CITATION_CSV_FIELDS
     if req.pmids:                                        # an explicit selection
         rows = [r for r in (pipe.db.get(p) for p in req.pmids)
                 if r and not r.get("archived_at")]
@@ -1622,7 +1624,8 @@ def export_citations(req: CiteExportReq):
     try:
         with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
             z.writestr(f"{stem}.md", pipe.export.to_markdown_citations_single(papers, style))
-            z.writestr(f"{stem}.csv", pipe.export.to_csv(papers, style))
+            z.writestr(f"{stem}.csv", pipe.export.to_csv(papers, style,
+                                                         fields=CITATION_CSV_FIELDS))
         return {"path": str(path), "count": len(papers),
                 "inside": [f"{stem}.md", f"{stem}.csv"]}
     except OSError as exc:
