@@ -98,6 +98,14 @@ SQLite triggers reject event UPDATE/DELETE. The verifier recomputes the chain.
 This is **tamper-evident**, not tamper-proof: a privileged person with database
 access could replace the database or rewrite triggers and hashes.
 
+Events are read back in the order of their recorded times. From 1.2.6, each
+event is recorded with a time later than the event before it: if the system
+clock repeats a value or steps back, or if two requests overlap and the one
+that read the clock first writes second, the event is given the next possible
+time after the previous event instead of the clock reading. Earlier versions
+recorded the clock reading as it was, so in those cases two events could be
+read back out of order and the chain failed verification.
+
 ## Public API
 
 - `GET/POST /api/manuscript/evidence-groups`

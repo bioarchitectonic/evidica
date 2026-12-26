@@ -1,5 +1,6 @@
 """Evidence Chain v1.2 claim anchors, snapshots, citation, and audit."""
 import hashlib
+import itertools
 import json
 import sqlite3
 import zipfile
@@ -313,6 +314,47 @@ def test_hash_verifier_detects_out_of_band_event_tampering(tmp_path):
     verified = chain.verify_audit()
     assert verified["valid"] is False
     assert verified["errors"][0]["error"] == "event_hash_mismatch"
+
+
+@pytest.mark.parametrize("clock", [
+    lambda: 1_800_000_000.0,
+    lambda calls=itertools.count(): 1_800_000_000.0 - next(calls),
+], ids=["repeats", "steps_back"])
+def test_audit_chain_keeps_its_order_when_the_clock_repeats_or_steps_back(
+        tmp_path, monkeypatch, clock):
+    monkeypatch.setattr("time.time", clock)
+    manuscripts, chain, group = _ready_store(tmp_path)
+    _attach(manuscripts, chain, group)
+    chain.review(group["id"], expected_revision=manuscripts.get()["revision"],
+                 current_hashes={"123": "a" * 64},
+                 actor_name="Reviewer", actor_role="Author")
+    events = chain.events()
+    stamps = [event["created_at"] for event in events]
+    assert stamps == sorted(set(stamps)) and len(stamps) == 3
+    assert [event["event_type"] for event in events] == [
+        "group_created", "evidence_added", "group_reviewed"]
+    assert chain.verify_audit()["valid"] is True
+
+
+def test_audit_chain_keeps_its_order_when_two_requests_overlap(tmp_path):
+    # A request reads the clock before it opens its transaction, so the one
+    # that started first can write second, with the earlier time.
+    manuscripts, chain, group = _ready_store(tmp_path)
+    revision = manuscripts.get()["revision"]
+    check = chain._require_revision
+
+    def second_request_writes_first(*args):
+        chain._require_revision = check
+        chain.update_group(group["id"], expected_revision=revision,
+                           label="second", actor_name="Reviewer")
+        return check(*args)
+
+    chain._require_revision = second_request_writes_first
+    chain.update_group(group["id"], expected_revision=revision,
+                       label="first", actor_name="Reviewer")
+    assert [event["event"]["payload"].get("label")
+            for event in chain.events()] == [None, "second", "first"]
+    assert chain.verify_audit()["valid"] is True
 
 
 def test_export_zip_has_json_markdown_pdf_and_valid_manifest(tmp_path):

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import re
 import sqlite3
 import time
@@ -334,11 +335,16 @@ def append_evidence_event(
     """Append one tamper-evident event inside the caller's transaction."""
     when = float(created_at or time.time())
     previous = c.execute(
-        """SELECT event_hash FROM evidence_events
+        """SELECT event_hash,created_at FROM evidence_events
            WHERE manuscript_id=? ORDER BY created_at DESC,id DESC LIMIT 1""",
         (manuscript_id,),
     ).fetchone()
     previous_hash = str(previous[0]) if previous else ""
+    # The chain is read back in created_at order. A clock that repeats a value
+    # or steps back, or a request that read the clock before another request
+    # wrote, must not put this event before the current head.
+    if previous and when <= previous[1]:
+        when = math.nextafter(previous[1], math.inf)
     event_id = f"evt_{uuid.uuid4().hex}"
     event_payload = {
         "id": event_id,
