@@ -2,4 +2,5 @@
 #   ./.venv/bin/pip install -r requirements-dev.txt
 pytest>=8
 httpx>=0.27          # required by FastAPI's TestClient
+jsonschema>=4        # checks written manifests against the shipped schema
 # (reportlab comes from requirements.txt — also used to create test PDF fixtures)

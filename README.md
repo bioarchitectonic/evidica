@@ -137,6 +137,18 @@ evidica status
 evidica serve
 ```
 
+An exported Evidence Chain can be turned into an Evidence Manifest, a record
+for other people that holds no manuscript and no source text:
+
+```bash
+evidica manifest evidence-chain.zip --with project.json --out manifest/
+evidica manifest evidence-chain.zip --with project.json --out manifest-with-notes/ --include-notes
+```
+
+The first form leaves the evidence notes out and says so in the manifest. The
+second one releases them. The `--with` file is described under "From an export
+to an Evidence Manifest" in [`EVIDENCE_CHAIN.md`](EVIDENCE_CHAIN.md).
+
 ## Coverage boundaries
 
 Evidica federates **PubMed, OpenAlex, and Europe PMC**. Crossref only fills

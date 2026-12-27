@@ -7,6 +7,7 @@
     python -m evidica.cli status
     python -m evidica.cli serve            # launches the web dashboard
     python -m evidica.cli verify evidence-chain.zip    # checks an exported Evidence Chain
+    python -m evidica.cli manifest evidence-chain.zip --with project.json --out manifest/
 """
 import argparse
 import json
@@ -65,7 +66,25 @@ def main(argv=None):
     vf.add_argument("export", help="the export zip, or the folder it was unpacked to")
     vf.add_argument("--json", action="store_true", help="print the result as JSON")
 
+    mf = sub.add_parser("manifest",
+                        help="project an exported Evidence Chain to an Evidence Manifest")
+    mf.add_argument("export", help="the export zip, or the folder it was unpacked to")
+    mf.add_argument("--with", dest="sidecar", required=True, metavar="FILE",
+                    help="JSON file with what an export does not hold: project id, "
+                         "contributors, statements on assistance, license")
+    mf.add_argument("--out", required=True, metavar="FOLDER",
+                    help="folder for the manifest; nothing in it is overwritten")
+    mf.add_argument("--include-notes", action="store_true",
+                    help="release the evidence notes too (left out by default)")
+
     args = ap.parse_args(argv)
+    if args.cmd == "manifest":
+        # Before Pipeline(), like verify: reads the export and the sidecar only.
+        from .manifest import write_manifest
+        code, text = write_manifest(args.export, args.sidecar, args.out,
+                                    include_notes=args.include_notes)
+        print(text)
+        return code
     if args.cmd == "verify":
         # Before Pipeline(): this command must not create a database or a work folder.
         from .verify import report_text, verify_export

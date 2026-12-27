@@ -206,6 +206,62 @@ What a passing result means:
 - The source PDFs are not in an export, so whether a quote is in its source is
   not checked.
 
+## From an export to an Evidence Manifest
+
+`evidica manifest <export> --with <file> --out <folder>` projects an export to
+an Evidence Manifest in the 0.2 draft. A manifest is a record for other people:
+it holds the claims, where each piece of evidence is in its source, and the
+decisions behind them. It holds no manuscript and no source text.
+
+```bash
+evidica manifest evidence-chain_20261227_1530.zip --with project.json --out manifest/
+```
+
+The export is the only source of recorded facts, and no database is read. What
+an export does not hold comes from the file given with `--with`, a JSON file in
+the manifest's own shape:
+
+```json
+{
+  "license": "CC-BY-4.0",
+  "project": {
+    "id": "my-review-2026",
+    "research_question": "What the review asks.",
+    "contributors": [
+      {"label": "A. Researcher", "role": "Investigation", "recorded_as": ["A. Researcher"]}
+    ]
+  },
+  "computational_assistance": {
+    "evidence_decisions": {"generative_ai": false},
+    "claim_drafting": {"generative_ai": false},
+    "statement": "No generative model was used for any content in this record."
+  }
+}
+```
+
+- `label` is the public name of a contributor. `recorded_as` lists the actor
+  names the export holds for that person. They are replaced by the label and
+  are not written to the manifest.
+- The two `generative_ai` values and the statement are the researcher's own
+  declaration. The command never fills them in.
+- `search_strategy` and `screening` can be given in the same file. When they
+  are not, the manifest names them under `not_provided`.
+
+The command writes `evidence-manifest.json`, `evidence-manifest.md` and
+`manifest.sha256` into the folder. It writes nothing when:
+
+- the export does not pass `evidica verify`;
+- the file leaves out a required statement, or an actor name has no label;
+- an evidence item is `Unclassified`, a source has no persistent identifier,
+  or a text looks like a file path or an email address;
+- the folder already holds a manifest.
+
+Evidence notes are left out unless `--include-notes` is given, and each note
+that is left out is listed under `redactions`. Quotes are never written: an
+evidence item carries the SHA-256 of its passage and the place of the passage.
+
+The command publishes nothing. Read the three files before you release them.
+
 ## Explicit v1.2 boundaries
 
 - Plain `<textarea>` editor remains; no rich-text editor migration.

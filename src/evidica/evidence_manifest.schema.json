@@ -1,0 +1,713 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Evidica Evidence Manifest, version 0.2-draft",
+  "description": "The shape of evidence-manifest.json. The rules a schema cannot state (hashes that match their text, sources that resolve, completeness) are in section 6 of the specification and in evidica.manifest.check_manifest.",
+  "type": "object",
+  "required": [
+    "manifest_format",
+    "manifest_version",
+    "generated_at",
+    "generator",
+    "source_record",
+    "completeness",
+    "license",
+    "project",
+    "computational_assistance",
+    "sources",
+    "claims",
+    "integrity"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "manifest_format": {
+      "const": "evidica-evidence-manifest"
+    },
+    "manifest_version": {
+      "const": "0.2-draft"
+    },
+    "generated_at": {
+      "$ref": "#/$defs/time"
+    },
+    "generator": {
+      "$ref": "#/$defs/tool"
+    },
+    "source_record": {
+      "type": "object",
+      "required": [
+        "format",
+        "exported_at"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "format": {
+          "type": "string",
+          "minLength": 1
+        },
+        "exported_at": {
+          "$ref": "#/$defs/time"
+        },
+        "generator": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/tool"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "completeness": {
+      "enum": [
+        "complete",
+        "incomplete"
+      ]
+    },
+    "license": {
+      "type": "string",
+      "minLength": 1
+    },
+    "project": {
+      "type": "object",
+      "required": [
+        "id",
+        "title",
+        "contributors"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "title": {
+          "type": "string"
+        },
+        "research_question": {
+          "type": "string",
+          "minLength": 1
+        },
+        "contributors": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "label",
+              "role"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "label": {
+                "type": "string",
+                "minLength": 1
+              },
+              "role": {
+                "type": "string",
+                "minLength": 1
+              },
+              "orcid": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "related_identifiers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "scheme",
+              "value",
+              "relation"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "scheme": {
+                "type": "string",
+                "minLength": 1
+              },
+              "value": {
+                "type": "string",
+                "minLength": 1
+              },
+              "relation": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "computational_assistance": {
+      "type": "object",
+      "required": [
+        "evidence_decisions",
+        "claim_drafting",
+        "statement"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "retrieval": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidence_decisions": {
+          "$ref": "#/$defs/declared"
+        },
+        "claim_drafting": {
+          "$ref": "#/$defs/declared"
+        },
+        "other": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "task",
+              "generative_ai"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "task": {
+                "type": "string",
+                "minLength": 1
+              },
+              "generative_ai": {
+                "type": "boolean"
+              },
+              "tool": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "statement": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "search_strategy": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "provider",
+          "query",
+          "executed_at",
+          "executed_by",
+          "retrieved_count"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "provider": {
+            "type": "string",
+            "minLength": 1
+          },
+          "query": {
+            "type": "string",
+            "minLength": 1
+          },
+          "executed_at": {
+            "$ref": "#/$defs/time"
+          },
+          "executed_by": {
+            "enum": [
+              "evidica",
+              "external"
+            ]
+          },
+          "requested_limit": {
+            "type": "integer"
+          },
+          "total_available": {
+            "type": "integer"
+          },
+          "retrieved_count": {
+            "type": "integer"
+          },
+          "api_version": {
+            "type": "string"
+          },
+          "record_locator": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "screening": {
+      "type": "object",
+      "required": [
+        "decision_vocabulary",
+        "counts"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "criteria": {
+          "type": "string"
+        },
+        "decision_vocabulary": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "counts": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer"
+          }
+        },
+        "records": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "source_id",
+              "decision"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "source_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "decision": {
+                "type": "string",
+                "minLength": 1
+              },
+              "reason": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "source_id",
+          "identifiers",
+          "title"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "source_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "identifiers": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": [
+                "scheme",
+                "value"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "scheme": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "value": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          },
+          "title": {
+            "type": "string"
+          },
+          "authors": {
+            "type": "string"
+          },
+          "journal": {
+            "type": "string"
+          },
+          "year": {
+            "type": "integer"
+          },
+          "document_sha256": {
+            "$ref": "#/$defs/sha256"
+          },
+          "source_status_at_export": {
+            "enum": [
+              "current",
+              "changed",
+              "unavailable",
+              "not_checked"
+            ]
+          }
+        }
+      }
+    },
+    "claims": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "claim_id",
+          "text",
+          "text_sha256",
+          "version",
+          "status",
+          "created_at",
+          "evidence"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "claim_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "label": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1
+          },
+          "text_sha256": {
+            "$ref": "#/$defs/sha256"
+          },
+          "version": {
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "reviewed",
+              "draft",
+              "needs_review"
+            ]
+          },
+          "reviewed_at": {
+            "$ref": "#/$defs/time"
+          },
+          "reviewed_by": {
+            "type": "string",
+            "minLength": 1
+          },
+          "created_at": {
+            "$ref": "#/$defs/time"
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/evidence"
+            }
+          }
+        }
+      }
+    },
+    "integrity": {
+      "type": "object",
+      "required": [
+        "event_count",
+        "head_hash",
+        "verified",
+        "verified_at",
+        "model",
+        "events_included"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "event_count": {
+          "type": "integer"
+        },
+        "head_hash": {
+          "$ref": "#/$defs/sha256"
+        },
+        "verified": {
+          "type": "boolean"
+        },
+        "verified_at": {
+          "$ref": "#/$defs/time"
+        },
+        "model": {
+          "const": "tamper-evident"
+        },
+        "events_included": {
+          "type": "boolean"
+        }
+      }
+    },
+    "redactions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "path",
+          "reason"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "not_provided": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "block",
+          "reason"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "block": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "time": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "tool": {
+      "type": "object",
+      "required": [
+        "name",
+        "version"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "declared": {
+      "type": "object",
+      "required": [
+        "generative_ai"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "generative_ai": {
+          "type": "boolean"
+        },
+        "description": {
+          "type": "string"
+        }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "required": [
+        "evidence_id",
+        "source_id",
+        "role",
+        "locator",
+        "quote_sha256",
+        "added_at"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "evidence_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "role": {
+          "enum": [
+            "Direct support",
+            "Background",
+            "Methodological support",
+            "Contrasting evidence",
+            "Limitation",
+            "Definition"
+          ]
+        },
+        "locator": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "page": {
+              "type": "integer"
+            },
+            "section": {
+              "type": "string"
+            },
+            "page_size": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "boxes": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "x0",
+                  "top",
+                  "x1",
+                  "bottom"
+                ],
+                "properties": {
+                  "x0": {
+                    "type": "number"
+                  },
+                  "top": {
+                    "type": "number"
+                  },
+                  "x1": {
+                    "type": "number"
+                  },
+                  "bottom": {
+                    "type": "number"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "quote_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "quote": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "excerpt": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "excerpt_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "note": {
+          "type": "string"
+        },
+        "added_at": {
+          "$ref": "#/$defs/time"
+        },
+        "added_by": {
+          "type": "string",
+          "minLength": 1
+        },
+        "retrieval": {
+          "type": "object",
+          "required": [
+            "query",
+            "algorithm",
+            "run_at"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "query": {
+              "type": "string",
+              "minLength": 1
+            },
+            "algorithm": {
+              "type": "string",
+              "minLength": 1
+            },
+            "rank": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "run_at": {
+              "$ref": "#/$defs/time"
+            }
+          }
+        },
+        "discovery": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "origin"
+            ],
+            "properties": {
+              "origin": {
+                "type": "string",
+                "minLength": 1
+              },
+              "provider": {
+                "type": "string"
+              },
+              "query": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "run_at": {
+                "$ref": "#/$defs/time"
+              }
+            }
+          }
+        },
+        "matched_annotation": {
+          "type": "object",
+          "required": [
+            "tool",
+            "date"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "tool": {
+              "type": "string",
+              "minLength": 1
+            },
+            "date": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            }
+          }
+        }
+      },
+      "dependentRequired": {
+        "excerpt": [
+          "excerpt_sha256"
+        ]
+      }
+    }
+  }
+}

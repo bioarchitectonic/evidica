@@ -56,6 +56,14 @@ def _opened(path: Path):
             yield set(names), read
 
 
+def load_export(path: str | Path) -> dict:
+    """The parsed evidence-chain.json of an export zip or an unpacked export folder."""
+    with _opened(Path(path)) as (names, read):
+        if EXPORT_JSON not in names:
+            raise ValueError(f"{EXPORT_JSON} is missing")
+        return json.loads(read(EXPORT_JSON))
+
+
 def _files(names, read):
     listed = {}
     for line in read(EXPORT_MANIFEST).decode("utf-8").splitlines():

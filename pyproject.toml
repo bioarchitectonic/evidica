@@ -39,7 +39,7 @@ dependencies = [
 [project.optional-dependencies]
 # The native-window launcher (evidica_app.py) runs from a source checkout.
 app = ["pywebview>=5"]
-dev = ["pytest>=8", "httpx>=0.27", "build", "ruff"]
+dev = ["pytest>=8", "httpx>=0.27", "jsonschema>=4", "build", "ruff"]
 
 [project.scripts]
 evidica = "evidica.cli:main"
