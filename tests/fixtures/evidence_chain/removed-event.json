@@ -1,0 +1,68 @@
+{
+  "description": "The sound chain with one event left out: event 7 of the sound chain (evidence_removed) is missing, so the event after it no longer follows.",
+  "events": [
+    {
+      "previous_event_hash": "",
+      "event_json": "{\"actor_name\":\"검토자 가\",\"actor_role\":\"Reviewer\",\"created_at\":1798356354.5521889,\"event_type\":\"group_created\",\"group_id\":\"eg_69e2f5e9894b4041970982ae92dc184f\",\"id\":\"evt_b4d0b75e0f6e4c2dbdc72c4ad4bbc331\",\"manuscript_id\":\"main\",\"payload\":{\"anchor_end\":27,\"anchor_start\":0,\"claim_hash\":\"b703e15c01edb77a1c45b7b56ff7e1be2d5d4825887fdc4d7e117f9905797e54\",\"version\":1}}",
+      "event_hash": "54f340e75a630ab731088ac794732d4b69d69fdcd96f1ae5aac760a1b2038ad9"
+    },
+    {
+      "previous_event_hash": "54f340e75a630ab731088ac794732d4b69d69fdcd96f1ae5aac760a1b2038ad9",
+      "event_json": "{\"actor_name\":\"Zoë \\\"Q\\\" \\\\ 🧪\",\"actor_role\":\"Coauthor\",\"created_at\":1798356354.555147,\"event_type\":\"group_created\",\"group_id\":\"eg_58ee6082e6754ff399ae9fed6a432233\",\"id\":\"evt_b398081ae8c946249fd13b513e0d8dd5\",\"manuscript_id\":\"main\",\"payload\":{\"anchor_end\":69,\"anchor_start\":28,\"claim_hash\":\"993206cb10c98c98af3368f6841ceb5214db8263f2778d83bbae106e7f25374f\",\"version\":1}}",
+      "event_hash": "e4fc9cce2b752e3e495f20123a2f7ba702739f03f253efa2b263f8218675c76a"
+    },
+    {
+      "previous_event_hash": "e4fc9cce2b752e3e495f20123a2f7ba702739f03f253efa2b263f8218675c76a",
+      "event_json": "{\"actor_name\":\"검토자 가\",\"actor_role\":\"Reviewer\",\"created_at\":1798356354.557587,\"event_type\":\"group_updated\",\"group_id\":\"eg_69e2f5e9894b4041970982ae92dc184f\",\"id\":\"evt_83d053c4ed374f399e8774d99cfc8b9a\",\"manuscript_id\":\"main\",\"payload\":{\"label\":\"주장 \\\"A\\\" \\\\ café 🧪\"}}",
+      "event_hash": "99ce29e7346fd8a2455d3e420b8b1897c76a39be0563462348d371bd3a07c9ef"
+    },
+    {
+      "previous_event_hash": "99ce29e7346fd8a2455d3e420b8b1897c76a39be0563462348d371bd3a07c9ef",
+      "event_json": "{\"actor_name\":\"검토자 가\",\"actor_role\":\"Reviewer\",\"created_at\":1798356354.5620742,\"event_type\":\"group_reanchored\",\"group_id\":\"eg_69e2f5e9894b4041970982ae92dc184f\",\"id\":\"evt_462e81facd6b491b884c48e0cb40f478\",\"manuscript_id\":\"main\",\"payload\":{\"anchor_end\":29,\"anchor_start\":0,\"claim_hash\":\"7480707e67ee65627c2eb4ce20b49329b94f5f78e2df57528d947b800f5ed937\",\"version\":2}}",
+      "event_hash": "59a8f909da4590375271a12dcbae8cfb6e48efce43e36cbf6ab008295f2e9e5f"
+    },
+    {
+      "previous_event_hash": "59a8f909da4590375271a12dcbae8cfb6e48efce43e36cbf6ab008295f2e9e5f",
+      "event_json": "{\"actor_name\":\"검토자 가\",\"actor_role\":\"Reviewer\",\"created_at\":1798356354.5662029,\"event_type\":\"evidence_added\",\"group_id\":\"eg_69e2f5e9894b4041970982ae92dc184f\",\"id\":\"evt_992b4cb97c074b1092f3899d5fd3956e\",\"manuscript_id\":\"main\",\"payload\":{\"citation_source_id\":\"90000001\",\"evidence_role\":\"Direct support\",\"link_id\":\"eln_098dc6a93a7446279dd83001727369a8\",\"passage_id\":7,\"snapshot_id\":\"esn_a5ed1ad2b02049e9a85dabebb7656586\",\"source_id\":\"90000001\"}}",
+      "event_hash": "31d095043ed3a658dfa88cbf4b0757dbe565b077182997cebcedbd2dbb27e6c9"
+    },
+    {
+      "previous_event_hash": "31d095043ed3a658dfa88cbf4b0757dbe565b077182997cebcedbd2dbb27e6c9",
+      "event_json": "{\"actor_name\":\"검토자 가\",\"actor_role\":\"Reviewer\",\"created_at\":1798356354.570704,\"event_type\":\"evidence_added\",\"group_id\":\"eg_69e2f5e9894b4041970982ae92dc184f\",\"id\":\"evt_0cad1d64a49c4f3b9657c6bd2a64d220\",\"manuscript_id\":\"main\",\"payload\":{\"citation_source_id\":\"90000002\",\"evidence_role\":\"Unclassified\",\"link_id\":\"eln_6e9498adccb64d0aa9d89d8a9c018db0\",\"passage_id\":8,\"snapshot_id\":\"esn_cb41769dfd344615a74c241a287b4e69\",\"source_id\":\"90000002\"}}",
+      "event_hash": "a8ce6a1563dc601cb7c1f10612337a30658ed709d36fca68408bd5f7a4c86364"
+    },
+    {
+      "previous_event_hash": "a8ce6a1563dc601cb7c1f10612337a30658ed709d36fca68408bd5f7a4c86364",
+      "event_json": "{\"actor_name\":\"Zoë \\\"Q\\\" \\\\ 🧪\",\"actor_role\":\"Coauthor\",\"created_at\":1798356354.57361,\"event_type\":\"evidence_updated\",\"group_id\":\"eg_69e2f5e9894b4041970982ae92dc184f\",\"id\":\"evt_cfa47726c2c14692bdd01daa561387ae\",\"manuscript_id\":\"main\",\"payload\":{\"evidence_role\":\"Contrasting evidence\",\"link_id\":\"eln_6e9498adccb64d0aa9d89d8a9c018db0\",\"note_changed\":true}}",
+      "event_hash": "824b727cbfa1f6d86dd8f62746c5a367300b8d43645851cf5f90500e5381944e"
+    },
+    {
+      "previous_event_hash": "fbfbd3c6606f44334f5fa678f7cd38d428cc3fc763103c8d2db9ff420fa174c2",
+      "event_json": "{\"actor_name\":\"검토자 가\",\"actor_role\":\"Reviewer\",\"created_at\":1798356354.580974,\"event_type\":\"citation_repaired\",\"group_id\":\"eg_69e2f5e9894b4041970982ae92dc184f\",\"id\":\"evt_67701a90e4634e5da109684fab92ff92\",\"manuscript_id\":\"main\",\"payload\":{\"citation_hash\":\"6329aebd5ab97df0ba1e3c9b530300b9de1c3924fdd8ea3472b4e57305468e55\",\"selection_end\":46,\"selection_start\":29}}",
+      "event_hash": "47763267acd99976b4b0b2c741214e2654e5cd33e9f5b20a41f1f6e152adb2d4"
+    },
+    {
+      "previous_event_hash": "47763267acd99976b4b0b2c741214e2654e5cd33e9f5b20a41f1f6e152adb2d4",
+      "event_json": "{\"actor_name\":\"검토자 가\",\"actor_role\":\"Reviewer\",\"created_at\":1798356354.583324,\"event_type\":\"group_reviewed\",\"group_id\":\"eg_69e2f5e9894b4041970982ae92dc184f\",\"id\":\"evt_d7283c2957d64594b2a1e8cd90beec8c\",\"manuscript_id\":\"main\",\"payload\":{\"review_basis_hash\":\"840e5703cf65a0582c497db7b5b55d1ecc256f738c1ee90d16ec2cad23ad6601\"}}",
+      "event_hash": "b18a78062e689f26cf02c9b2175db63622e3f0a78d27002f6d4d93e50a9351bc"
+    },
+    {
+      "previous_event_hash": "b18a78062e689f26cf02c9b2175db63622e3f0a78d27002f6d4d93e50a9351bc",
+      "event_json": "{\"actor_name\":\"Zoë \\\"Q\\\" \\\\ 🧪\",\"actor_role\":\"Coauthor\",\"created_at\":1798356354.5856361,\"event_type\":\"group_updated\",\"group_id\":\"eg_58ee6082e6754ff399ae9fed6a432233\",\"id\":\"evt_14bed96f090e4068a60a63b294cdb6e8\",\"manuscript_id\":\"main\",\"payload\":{\"archived\":true}}",
+      "event_hash": "7721a7e873d19779c93cc9f5debf0e1c568f332f14cfb2d0389030798b349591"
+    }
+  ],
+  "expected": {
+    "valid": false,
+    "errors": [
+      {
+        "index": 7,
+        "error": "previous_hash_mismatch"
+      },
+      {
+        "index": 7,
+        "error": "event_hash_mismatch"
+      }
+    ]
+  }
+}
