@@ -3,6 +3,7 @@ import copy
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -17,6 +18,8 @@ from test_evidence_chain import _attach, _ready_store
 from test_verify import _edited, _other_claim, _rezip
 
 ROOT = Path(__file__).resolve().parents[1]
+SCHEMA = ROOT / "src" / "evidica" / "evidence_manifest.schema.json"
+SPEC = ROOT / "docs" / "evidence-manifest" / "evidence-manifest-0.2-draft.md"
 FILES = {"evidence-manifest.json", "evidence-manifest.md", "manifest.sha256"}
 # What an export cannot say. The export records the actor as "Reviewer".
 SIDECAR = {
@@ -116,8 +119,7 @@ def test_notes_are_released_only_on_request(export, tmp_path):
 
 def test_the_manifest_is_valid_under_the_shipped_schema(export, tmp_path):
     jsonschema = pytest.importorskip("jsonschema")
-    schema = json.loads((ROOT / "src" / "evidica" / "evidence_manifest.schema.json")
-                        .read_text(encoding="utf-8"))
+    schema = json.loads(SCHEMA.read_text(encoding="utf-8"))
     jsonschema.Draft202012Validator.check_schema(schema)
     validator = jsonschema.Draft202012Validator(schema)
     for name, flags in (("a", ()), ("b", ("--include-notes",))):
@@ -129,6 +131,38 @@ def test_the_manifest_is_valid_under_the_shipped_schema(export, tmp_path):
     wrong["claims"][0]["evidence"][0]["role"] = "Unclassified"
     wrong["manuscript"] = {"body": "text"}
     assert len(list(validator.iter_errors(wrong))) == 2
+
+
+# The draft is CC BY 4.0 and is left out of the source distribution.
+with_the_draft = pytest.mark.skipif(not SPEC.exists(), reason="no specification draft here")
+
+
+@with_the_draft
+def test_the_draft_specification_names_every_field_of_the_schema():
+    names = set()
+
+    def collect(node):
+        if isinstance(node, dict):
+            names.update(node.get("properties", {}))
+            for value in node.values():
+                collect(value)
+        elif isinstance(node, list):
+            for value in node:
+                collect(value)
+
+    collect(json.loads(SCHEMA.read_text(encoding="utf-8")))
+    text = SPEC.read_text(encoding="utf-8")
+    assert len(names) > 60
+    assert [name for name in sorted(names) if not re.search(rf"\b{name}\b", text)] == []
+
+
+@with_the_draft
+def test_the_example_of_the_draft_specification_is_valid_under_the_schema():
+    jsonschema = pytest.importorskip("jsonschema")
+    text = SPEC.read_text(encoding="utf-8")
+    example = text[text.index("## 10."):].split("```json\n", 1)[1].split("\n```", 1)[0]
+    validator = jsonschema.Draft202012Validator(json.loads(SCHEMA.read_text(encoding="utf-8")))
+    assert [error.message for error in validator.iter_errors(json.loads(example))] == []
 
 
 def _without(*path):

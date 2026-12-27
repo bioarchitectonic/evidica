@@ -299,3 +299,7 @@ used. The record format Evidica exports to is published separately:
 MIT. See [`LICENSE`](LICENSE). The Evidica name and logo are not covered by the
 MIT license. Third-party components keep their own licenses; see
 [`THIRD_PARTY.md`](THIRD_PARTY.md).
+
+One folder differs: the draft of the Evidence Manifest specification in
+[`docs/evidence-manifest/`](docs/evidence-manifest/) is under CC BY 4.0, as the
+published version 0.1 is. Its JSON Schema and the code that uses it are MIT.

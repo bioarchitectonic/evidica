@@ -56,6 +56,11 @@ path = "src/evidica/__init__.py"
 [tool.hatch.build.targets.wheel]
 packages = ["src/evidica"]
 
+[tool.hatch.build.targets.sdist]
+# The specification draft is CC BY 4.0. It stays out of the distributions, so
+# the license expression above is true for both of them.
+exclude = ["docs/evidence-manifest"]
+
 [tool.ruff.lint]
 # Correctness rules only (syntax errors, undefined names and the like), no style.
 select = ["E9", "F63", "F7", "F82"]
