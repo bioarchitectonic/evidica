@@ -572,13 +572,21 @@ class EvidenceChainStore:
             if changed:
                 self.manuscripts._reconcile_evidence_groups(
                     c, manuscript_id, new_body, revision, now)
+            # The passage as the snapshot holds it, so the event says what an
+            # export will show and the head hash covers the quote.
+            frozen = c.execute(
+                """SELECT quote_snapshot,page_snapshot,document_sha256
+                   FROM evidence_snapshots WHERE id=?""", (snapshot_id,)).fetchone()
             append_evidence_event(
                 c, manuscript_id=manuscript_id, group_id=group_id,
                 event_type="evidence_added",
                 payload={"link_id": link_id, "snapshot_id": snapshot_id,
                          "source_id": source_id, "passage_id": passage_id,
                          "evidence_role": evidence_role,
-                         "citation_source_id": managed["source_id"]},
+                         "citation_source_id": managed["source_id"],
+                         "quote_sha256": body_sha256(frozen["quote_snapshot"]),
+                         "page": frozen["page_snapshot"],
+                         "document_sha256": frozen["document_sha256"]},
                 actor_name=actor_name, actor_role=actor_role, created_at=now)
         return self.get_group(group_id)
 

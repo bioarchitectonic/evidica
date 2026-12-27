@@ -14,7 +14,7 @@ import pytest
 
 from evidica.cli import main
 from evidica.evidence_chain import EvidenceChainStore, evidence_chain_zip
-from evidica.manuscript import ManuscriptStore
+from evidica.manuscript import ManuscriptStore, canonical_json
 from evidica.verify import verify_export
 from test_evidence_chain import _attach, _result
 
@@ -92,6 +92,7 @@ def test_a_sound_export_verifies_as_a_zip_and_as_a_folder(sound, tmp_path, capsy
     report = verify_export(tmp_path / "unpacked")
     assert report["verified"] and report["event_count"] == 4
     assert [check["check"] for check in report["checks"]] == CHECKS
+    assert report["checks"][4]["summary"].endswith("file hash of 1 of them")
     assert report["checks"][5]["summary"].startswith("1 reviewed")
 
 
@@ -160,6 +161,39 @@ def _claim_listed_twice(data):
     data["groups"].append(copy.deepcopy(data["groups"][1]))
 
 
+def _other_quote(data):
+    data["groups"][0]["evidence"][0]["quote"] += " And one more sentence."
+
+
+def _other_page(data):
+    data["groups"][0]["evidence"][0]["page"] += 1
+
+
+def _other_file_hash(data):
+    data["groups"][0]["evidence"][0]["document_sha256"] = "c" * 64
+    _rehashed(data["groups"][0])
+
+
+def _quote_in_a_list(data):
+    item = data["groups"][0]["evidence"][0]
+    item["quote"] = [item["quote"]]       # JavaScript would read it as the same text
+
+
+def _without_passages(data):
+    """The record as a version before 1.2.6 wrote it: no event holds a passage.
+    The chain is hashed again from its first event, so it is sound."""
+    previous = ""
+    for event in data["events"]:
+        parsed = json.loads(event["event_json"])
+        for key in ("quote_sha256", "page", "document_sha256"):
+            parsed["payload"].pop(key, None)
+        event["event"], event["event_json"] = parsed, canonical_json(parsed)
+        event["previous_event_hash"] = previous
+        previous = event["event_hash"] = hashlib.sha256(
+            (previous + event["event_json"]).encode("utf-8")).hexdigest()
+    data["audit"]["head_hash"] = previous
+
+
 @pytest.mark.parametrize("change, failed", [
     (_other_role, ["chain", "evidence"]),
     (_other_actor, ["chain"]),
@@ -176,6 +210,12 @@ def _claim_listed_twice(data):
     (_claim_shown_as_archived, ["claims"]),
     (_evidence_left_out, ["evidence", "reviews"]),
     (_claim_listed_twice, ["claims"]),
+    # The passage of an evidence item: its attachment event holds the hash of
+    # the quote, the page and the file hash.
+    (_other_quote, ["evidence"]),
+    (_other_page, ["evidence"]),
+    (_other_file_hash, ["evidence", "reviews"]),
+    (_quote_in_a_list, ["evidence"]),
 ])
 def test_a_changed_record_fails_the_check_that_covers_it(sound, tmp_path, change, failed):
     assert _failed(tmp_path, _rezip(sound, _edited(change))) == failed
@@ -186,7 +226,8 @@ def test_a_review_that_a_later_decision_ended_does_not_stand(tmp_path):
     # the way it was at the review, with the contrasting evidence gone.
     manuscripts, chain, group = _record(tmp_path)
     at_review = chain.export_data(current_hashes=HASHES)
-    other = _result(source_id="456", passage_id=8, document_hash="b" * 64)
+    other = {**_result(source_id="456", passage_id=8, document_hash="b" * 64),
+             "page": 1, "text": "2026"}
     revision = manuscripts.get()["revision"]
     run = chain.record_search(group["id"], query="contrasting source", results=[other],
                               result_limit=8, expected_revision=revision)
@@ -212,6 +253,19 @@ def test_a_review_that_a_later_decision_ended_does_not_stand(tmp_path):
     extra.update(evidence_role="Direct support", quote="A sentence that was never attached.")
     twin["groups"][0]["evidence"].insert(0, extra)
     assert _failed(tmp_path, evidence_chain_zip(twin, FONT)) == ["evidence"]
+    # The claim is a draft now, so no review covers it. The chain still holds
+    # each passage, also after its role and its note were changed.
+    chain.update_evidence(group["id"], later["groups"][0]["evidence"][1]["id"],
+                          expected_revision=manuscripts.get()["revision"],
+                          evidence_role="Background", note="Read again.")
+    updated = chain.export_data(current_hashes=HASHES)
+    assert _failed(tmp_path, evidence_chain_zip(updated, FONT)) == []
+    # The quote was the text "2026" on page 1: a number and True are not the same.
+    for change in ({"quote": "Another sentence."}, {"quote": 2026}, {"page": True},
+                   {"document_sha256": "c" * 64}):
+        forged = copy.deepcopy(updated)
+        forged["groups"][0]["evidence"][1].update(change)
+        assert _failed(tmp_path, evidence_chain_zip(forged, FONT)) == ["evidence"]
 
 
 def test_a_file_changed_or_missing_after_the_export_fails_the_file_check(sound, tmp_path):
@@ -227,6 +281,7 @@ def test_a_file_changed_or_missing_after_the_export_fails_the_file_check(sound, 
 
 def test_an_export_from_1_2_5_or_earlier_still_verifies(sound, tmp_path):
     def older(data):
+        _without_passages(data)
         del data["generator"], data["search_runs"]
         for event in data["events"]:
             del event["event_json"]
@@ -235,6 +290,14 @@ def test_an_export_from_1_2_5_or_earlier_still_verifies(sound, tmp_path):
     report = verify_export(path)
     assert report["verified"] and report["generator"] is None
     assert "serialised again" in report["checks"][1]["summary"]
+    assert report["checks"][4]["summary"].endswith("file hash of 0 of them")
+
+    # Such a chain holds no passage, so a changed quote is beyond it.
+    def older_with_another_quote(data):
+        older(data)
+        _other_quote(data)
+    path.write_bytes(_rezip(sound, _edited(older_with_another_quote)))
+    assert verify_export(path)["verified"]
     # The export that ships in the repository.
     demo = ROOT / "examples" / "evidence-chain-demo" / "out" / "evidence-chain-demo.zip"
     assert verify_export(demo)["verified"]

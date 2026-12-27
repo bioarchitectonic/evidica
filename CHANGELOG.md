@@ -40,6 +40,14 @@ release is 1.2.5. What `main` holds so far:
   head hash recorded elsewhere then covers which claims there are, their texts,
   their evidence and its roles, and the reviews that stand. It needs no
   database. Exports from 1.2.5 and earlier verify too.
+- The event that records an attachment holds the passage as it was frozen: the
+  SHA-256 of the quote, the page and the file hash. `evidica verify` compares
+  them with `evidence-chain.json`, and the page in the export with the copy of
+  the record it carries, so a head hash recorded elsewhere also covers the
+  quotes of evidence attached from 1.2.6 on. What the Markdown file, the PDF
+  and the web page show is covered by `manifest.sha256` only, as before.
+  Events written by earlier versions are not changed, and their exports verify
+  as before.
 - The export zip holds `evidence-chain.html`: the report as one web page that
   opens from the file with no network request and checks its own copy of the
   record.

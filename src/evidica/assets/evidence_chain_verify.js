@@ -70,23 +70,31 @@ function sameValue(a, b) {
   });
 }
 
+// What an evidence_added event holds of the passage it froze, from 1.2.6.
+var PASSAGE = ["quote_sha256", "page", "document_sha256"];
+
 // What the hashed events say about each claim: the hash of its text, whether
-// it is archived, the evidence it holds with each role, and the review that
-// still stands. Every decision on a claim but a new label ends its review.
+// it is archived, the evidence it holds with each role and, from 1.2.6, each
+// frozen passage, and the review that still stands. Every decision on a claim
+// but a new label ends its review.
 function chainState(hashed) {
   var groups = {};
   hashed.forEach(function (event) {
     if (!event || typeof event !== "object" || !event.payload || typeof event.payload !== "object" ||
         event.group_id === null || event.group_id === undefined) return;
     var kind = event.event_type, payload = event.payload;
-    var group = groups[event.group_id] ||
-      (groups[event.group_id] = {claimHash: null, archived: false, evidence: {}, review: null});
+    var group = groups[event.group_id] || (groups[event.group_id] =
+      {claimHash: null, archived: false, evidence: {}, passages: {}, review: null});
     if (kind === "group_updated" && !("archived" in payload)) return;
     group.review = null;
     if (kind === "group_created" || kind === "group_reanchored") group.claimHash = payload.claim_hash;
     else if (kind === "group_updated") group.archived = Boolean(payload.archived);
     else if ((kind === "evidence_added" || kind === "evidence_updated") && "evidence_role" in payload) {
       group.evidence[payload.link_id] = payload.evidence_role;
+      if (kind === "evidence_added") {
+        var passage = group.passages[payload.link_id] = {};
+        PASSAGE.forEach(function (key) { if (key in payload) passage[key] = payload[key]; });
+      }
     } else if (kind === "evidence_removed") delete group.evidence[payload.link_id];
     else if (kind === "group_reviewed") group.review = payload.review_basis_hash;
   });
@@ -123,7 +131,7 @@ function verifyRecord(data) {
   var claims = Object.keys(state).filter(function (id) { return !shownGroups[id]; })
     .map(function (id) { return id + ": the chain holds this claim and the export does not"; });
   if (Object.keys(shownGroups).length !== data.groups.length) claims.push("a claim is listed twice");
-  var evidence = [], evidenceCount = 0, reviews = [];
+  var evidence = [], evidenceCount = 0, frozenCount = 0, reviews = [];
   var reviewed = data.groups.filter(function (group) {
     return group.status === "reviewed" || group.effective_status === "reviewed";
   });
@@ -142,7 +150,20 @@ function verifyRecord(data) {
     // An id listed twice would hide one of the two items behind the other.
     if (Object.keys(shown).length !== group.evidence.length || !sameValue(shown, held ? held.evidence : {})) {
       evidence.push(group.id + ": the evidence items or their roles are not the ones the chain holds");
+      return;
     }
+    group.evidence.forEach(function (item) {
+      var passage = held.passages[item.id];
+      if (!passage || Object.keys(passage).length === 0) return;   // attached before 1.2.6
+      frozenCount += 1;
+      // Hashed as text only: a quote that is no text matches nothing.
+      var shownPassage = {quote_sha256: typeof item.quote === "string" ? sha256Hex(item.quote) : null,
+                          page: item.page, document_sha256: item.document_sha256};
+      if (!Object.keys(passage).every(function (key) { return sameValue(shownPassage[key], passage[key]); })) {
+        evidence.push(group.id + ": the quote, the page or the file hash of " + item.id +
+                      " is not the one the chain holds");
+      }
+    });
   });
   reviewed.forEach(function (group) {
     var held = state[group.id];
@@ -156,7 +177,7 @@ function verifyRecord(data) {
      problems: chain.errors.map(function (e) { return "event " + e.index + " (" + events[e.index].id + "): " + e.error; })},
     {check: "audit", summary: "the head hash and the event count against the audit block", problems: audit},
     {check: "claims", summary: data.groups.length + " claims against their hashes and the chain", problems: claims},
-    {check: "evidence", summary: evidenceCount + " evidence items and their roles against the chain", problems: evidence},
+    {check: "evidence", summary: evidenceCount + " evidence items and their roles against the chain, and the quote, page and file hash of " + frozenCount + " of them", problems: evidence},
     {check: "reviews", summary: reviewed.length + " reviewed claims against the review that stands in the chain", problems: reviews}];
   checks.forEach(function (check) { check.ok = check.problems.length === 0; });
   return {verified: checks.every(function (check) { return check.ok; }), head: chain.head, checks: checks};

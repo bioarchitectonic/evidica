@@ -19,9 +19,14 @@ from .manuscript import body_sha256, canonical_json
 MAX_BYTES = 256 * 1024 * 1024
 NOT_CHECKED = (
     "Not checked: the source PDFs are not in the export, so whether each quote is in "
-    "its source was not checked. The chain does not hold the quotes, the page and "
-    "paper details, the notes of claims that are not reviewed, or the search records: "
-    "only manifest.sha256 covers them, and that file can be written again.")
+    "its source was not checked. What was compared with the chain is "
+    "evidence-chain.json: the claims, the evidence and its roles, the reviews, and the "
+    "quote, page and file hash of evidence attached with Evidica 1.2.6 or later. The "
+    "three reports (Markdown, PDF, web page) and the rest of that file, such as paper "
+    "details, labels, notes of claims that are not reviewed and search records, are "
+    "covered by manifest.sha256 alone, and that file can be written again.")
+# What an evidence_added event holds of the passage it froze, from 1.2.6.
+PASSAGE = ("quote_sha256", "page", "document_sha256")
 
 
 def printable(text: str) -> str:
@@ -113,9 +118,9 @@ def _chain(data):
 
 def chain_state(hashed) -> dict:
     """What the hashed events say about each claim: the hash of its text, whether
-    it is archived, the evidence it holds with each role, and the review that
-    still stands. Anyone can compute a hash again; nobody can change what the
-    chain holds without changing its head hash."""
+    it is archived, the evidence it holds with each role and, from 1.2.6, each
+    frozen passage, and the review that still stands. Anyone can compute a hash
+    again; nobody can change what the chain holds without changing its head hash."""
     groups = {}
     for event in hashed:
         if (not isinstance(event, dict) or not isinstance(event.get("payload"), dict)
@@ -123,7 +128,8 @@ def chain_state(hashed) -> dict:
             continue
         kind, payload = event.get("event_type"), event["payload"]
         group = groups.setdefault(event.get("group_id"), {
-            "claim_hash": None, "archived": False, "evidence": {}, "review": None})
+            "claim_hash": None, "archived": False, "evidence": {}, "passages": {},
+            "review": None})
         if kind == "group_updated" and "archived" not in payload:
             continue                       # a new label ends no review
         group["review"] = None             # every other decision does
@@ -133,6 +139,9 @@ def chain_state(hashed) -> dict:
             group["archived"] = bool(payload["archived"])
         elif kind in ("evidence_added", "evidence_updated") and "evidence_role" in payload:
             group["evidence"][payload.get("link_id")] = payload["evidence_role"]
+            if kind == "evidence_added":
+                group["passages"][payload.get("link_id")] = {
+                    key: payload[key] for key in PASSAGE if key in payload}
         elif kind == "evidence_removed":
             group["evidence"].pop(payload.get("link_id"), None)
         elif kind == "group_reviewed":
@@ -169,17 +178,35 @@ def _claims(data, state):
     return f"{len(data['groups'])} claims against their hashes and the chain", problems
 
 
+def _same(shown, held) -> bool:
+    """Equal as JSON values. Python takes True for 1, the check in the page does not."""
+    return shown == held and isinstance(shown, bool) == isinstance(held, bool)
+
+
 def _evidence(data, state):
-    problems, count = [], 0
+    problems, count, frozen = [], 0, 0
     for group in data["groups"]:
+        held = state.get(group["id"]) or {}
         shown = {item["id"]: item["evidence_role"] for item in group["evidence"]}
         count += len(group["evidence"])
         # An id listed twice would hide one of the two items behind the other.
-        if (len(shown) != len(group["evidence"])
-                or shown != (state.get(group["id"]) or {}).get("evidence", {})):
+        if len(shown) != len(group["evidence"]) or shown != held.get("evidence", {}):
             problems.append(f"{group['id']}: the evidence items or their roles are not "
                             "the ones the chain holds")
-    return f"{count} evidence items and their roles against the chain", problems
+            continue
+        for item in group["evidence"]:
+            passage = held["passages"].get(item["id"])
+            if not passage:
+                continue                   # attached before 1.2.6: the event holds no passage
+            frozen += 1
+            quote = item["quote"]         # hashed as text only: what is no text matches nothing
+            shown_passage = {"quote_sha256": body_sha256(quote) if isinstance(quote, str) else None,
+                             "page": item["page"], "document_sha256": item["document_sha256"]}
+            if not all(_same(shown_passage[key], value) for key, value in passage.items()):
+                problems.append(f"{group['id']}: the quote, the page or the file hash of "
+                                f"{item['id']} is not the one the chain holds")
+    return (f"{count} evidence items and their roles against the chain, and the quote, "
+            f"page and file hash of {frozen} of them", problems)
 
 
 def _reviews(data, state):

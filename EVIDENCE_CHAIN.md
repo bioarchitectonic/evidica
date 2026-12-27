@@ -106,6 +106,12 @@ time after the previous event instead of the clock reading. Earlier versions
 recorded the clock reading as it was, so in those cases two events could be
 read back out of order and the chain failed verification.
 
+From 1.2.6, the event that records an attachment (`evidence_added`) also holds
+the passage as it was frozen: `quote_sha256`, the SHA-256 of the quote as
+UTF-8, `page`, and `document_sha256`, the hash of the source file. The head
+hash then covers them. An event written by an earlier version holds none of
+the three, and events are never changed.
+
 ## Public API
 
 - `GET/POST /api/manuscript/evidence-groups`
@@ -197,7 +203,10 @@ It makes six checks:
    holds. A claim is archived in the export when the chain says so.
 5. `evidence`: the evidence items of each claim, and their roles, are the ones
    the chain holds: every `evidence_added`, less every `evidence_removed`, with
-   the role of the last event that set it.
+   the role of the last event that set it. For an item attached with 1.2.6 or
+   later, the SHA-256 of its quote, its page and its file hash are the ones its
+   `evidence_added` event holds. The line of this check says for how many of
+   the items that was compared.
 6. `reviews`: for each claim shown as reviewed, the `review_basis_hash` is
    recomputed from the claim hash, the citation text and the evidence links,
    and a review with that hash still stands in the chain. A review stands
@@ -216,12 +225,18 @@ What a passing result means:
   that `verify` prints with one you recorded somewhere else, for example in the
   manuscript. Checks 4 to 6 tie the record to the chain, so a matching head
   hash covers the events, which claims there are and their texts, which
-  evidence each claim has and in which role, and for each reviewed claim its
-  citation text and the notes and document hashes of its evidence.
-- A matching head hash does not cover the quote, the page and the paper
-  details of an evidence item, the notes of a claim that is not reviewed, or
-  the search records. `manifest.sha256` covers them, and it can be written
-  again. The output of `verify` says so.
+  evidence each claim has and in which role, the quote, the page and the file
+  hash of evidence attached with 1.2.6 or later, and for each reviewed claim
+  its citation text and the notes and document hashes of its evidence.
+- These comparisons read `evidence-chain.json`, and a matching head hash
+  covers nothing else in that file. Among what it does not cover: the paper
+  details of an evidence item, labels, the manuscript text, the notes and the
+  citation text of a claim that is not reviewed, the search records, and the
+  quote, the page and the file hash of evidence attached before 1.2.6 (a
+  review covers the file hash for its claim).
+- It does not cover the three reports either. The Markdown file, the PDF and
+  the web page are checked against `manifest.sha256` only, and that file can
+  be written again. The output of `verify` says so.
 - The source PDFs are not in an export, so whether a quote is in its source is
   not checked.
 

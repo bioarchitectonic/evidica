@@ -48,7 +48,9 @@ The events were written once, on 2026-12-27, by a development build of
 Evidica 1.2.6 through `EvidenceChainStore`, the code that records events in the
 application. Everything in them is made up. The id and the time of an event are
 random when it is written, so these files are data: tests read them and do not
-write them again.
+write them again. That build did not yet record the passage in an attachment
+event, so the `evidence_added` events here hold no `quote_sha256`, `page` or
+`document_sha256`. The hash rule does not depend on what an event holds.
 
 For an implementation that writes events too: `event_json` is the event object
 as JSON with sorted keys, no space after `,` and `:`, and characters outside

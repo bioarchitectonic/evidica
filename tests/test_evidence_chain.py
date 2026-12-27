@@ -401,6 +401,37 @@ def test_export_names_its_generator_and_carries_searches_and_hashed_event_text(t
         previous = event["event_hash"]
     assert previous == data["audit"]["head_hash"] and len(data["events"]) == 2
 
+
+def test_the_attachment_event_holds_the_passage_as_the_export_shows_it(tmp_path):
+    manuscripts, chain, group = _ready_store(tmp_path)
+    _attach(manuscripts, chain, group)
+    # A second passage whose page arrives as text and whose file hash is not
+    # given. The database stores a number and an empty text, and the event has
+    # to hold what the database gives back.
+    other = {**_result(source_id="456", passage_id=8, document_hash=None), "page": "9"}
+    revision = manuscripts.get()["revision"]
+    run = chain.record_search(group["id"], query="second source", results=[other],
+                              result_limit=8, expected_revision=revision)
+    paper = {key: other[key] for key in ("pmid", "source_id", "source_kind", "title",
+                                         "authors", "journal", "year", "doi")}
+    chain.add_evidence(group["id"], search_run_id=run["id"],
+                       passage={**other, "text_original": other["text"]}, paper=paper,
+                       identifiers=[], provenance=[], evidence_role="Background", note="",
+                       expected_revision=revision)
+    data = json.loads(json.dumps(chain.export_data(current_hashes={"123": "a" * 64})))
+    added = [event["event"]["payload"] for event in data["events"]
+             if event["event_type"] == "evidence_added"]
+    items = {item["id"]: item for item in data["groups"][0]["evidence"]}
+    assert [(payload["page"], payload["document_sha256"]) for payload in added] == [
+        (4, "a" * 64), (9, "")]
+    for payload in added:
+        item = items[payload["link_id"]]
+        assert payload["quote_sha256"] == hashlib.sha256(
+            item["quote"].encode("utf-8")).hexdigest()
+        assert (payload["page"], payload["document_sha256"]) == (
+            item["page"], item["document_sha256"])
+
+
 def test_export_reads_its_groups_and_events_in_step(tmp_path):
     # An event written while an export is being read: the export has to show
     # the groups and the events of one moment.

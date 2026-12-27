@@ -14,6 +14,7 @@ from evidica import __version__
 from evidica.report import (evidence_chain_html, evidence_chain_markdown,
                             evidence_chain_pdf, report_view)
 from test_evidence_chain import _attach, _ready_store
+from test_verify import _without_passages
 
 ASSETS = Path(__file__).parents[1] / "src" / "evidica" / "assets"
 FONT = ASSETS / "fonts" / "NotoSansKR-Regular.ttf"
@@ -185,11 +186,33 @@ def test_the_javascript_verifier_passes_the_vectors_and_checks_the_page_record(d
         del record["events"][-1]
         record["audit"].update(event_count=2, head_hash=record["events"][-1]["event_hash"])
 
+    def other_quote(record):
+        record["groups"][0]["evidence"][0]["quote"] += " And one more sentence."
+
+    def other_page(record):
+        record["groups"][0]["evidence"][0]["page"] = True       # not the number the chain holds
+
+    def other_file_hash(record):
+        record["groups"][0]["evidence"][0]["document_sha256"] = "c" * 64
+
+    def quote_in_a_list(record):                                # the same text once it is joined
+        item = record["groups"][0]["evidence"][0]
+        item["quote"] = [item["quote"]]
+
+    # A draft whose evidence got another role after it was attached, with another quote.
+    manuscripts, chain, group = _ready_store(tmp_path, "A second claim, left as a draft.")
+    link = _attach(manuscripts, chain, group)["evidence"][0]["id"]
+    chain.update_evidence(group["id"], link, expected_revision=manuscripts.get()["revision"],
+                          evidence_role="Background", note="Read again.")
+    draft = json.loads(json.dumps(chain.export_data(current_hashes={"123": "a" * 64})))
+    draft["groups"][0]["evidence"][0]["quote"] += " And one more sentence."
+
     given = tmp_path / "input.json"
     given.write_text(json.dumps({"vectors": vectors, "records": [
         _record_of(evidence_chain_html(data)),
         *map(forged, (other_text, left_out, archived, no_evidence, listed_twice,
-                      review_dropped))]},
+                      review_dropped, other_quote, other_page, other_file_hash,
+                      quote_in_a_list, _without_passages)), draft]},
         ensure_ascii=False), encoding="utf-8")
     done = subprocess.run([NODE, "-e", IN_NODE, str(VERIFIER), str(given)],
                           capture_output=True, text=True, encoding="utf-8")
@@ -202,11 +225,17 @@ def test_the_javascript_verifier_passes_the_vectors_and_checks_the_page_record(d
             assert got == {"errors": [], "head": expected["head_hash"]}
         else:
             assert got["errors"] == expected["errors"]
-    sound, *forged = result["records"]
+    sound, *forged, older, draft = result["records"]
     assert sound["verified"] is True and sound["head"] == data["audit"]["head_hash"]
     assert [check["check"] for check in sound["checks"]] == [
         "chain", "audit", "claims", "evidence", "reviews"]
     # The page fails what `evidica verify` fails, but for the review basis it cannot recompute.
     assert [[check["check"] for check in record["checks"] if not check["ok"]]
             for record in forged] == [["claims"], ["claims"], ["claims"], ["evidence"],
-                                      ["evidence"], ["reviews"]]
+                                      ["evidence"], ["reviews"], ["evidence"], ["evidence"],
+                                      ["evidence"], ["evidence"]]
+    assert sound["checks"][3]["summary"].endswith("file hash of 1 of them")
+    # A record of an earlier version, whose events hold no passage, passes as before.
+    assert older["verified"] is True
+    assert older["checks"][3]["summary"].endswith("file hash of 0 of them")
+    assert [check["check"] for check in draft["checks"] if not check["ok"]] == ["evidence"]
