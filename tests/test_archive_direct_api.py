@@ -2,6 +2,7 @@
 from io import BytesIO
 import hashlib
 from pathlib import Path
+import sqlite3
 from urllib.parse import quote
 import zipfile
 
@@ -395,6 +396,33 @@ def test_corrupt_restore_is_rejected_without_replacing_current_library(tmp_path)
         response = client.post("/api/library/restore", json={"backup": corrupt.name})
         assert response.status_code == 422
         assert pipe.db.get(pmid)["title"] == "Keep current Library"
+    finally:
+        corrupt.unlink(missing_ok=True)
+
+
+def test_a_rejected_restore_closes_the_backup_it_checked(monkeypatch):
+    # Windows cannot delete or replace a file that is still open.
+    backup_dir = Path(pipe.db.path).parent / "backups"
+    backup_dir.mkdir(parents=True, exist_ok=True)
+    corrupt = backup_dir / "evidica_corrupt_open_test.db"
+    corrupt.write_bytes(b"not a sqlite database")
+    closed, connect = [], sqlite3.connect
+
+    class Tracked(sqlite3.Connection):
+        def close(self):
+            closed.append(self.name)
+            super().close()
+
+    def tracked(database, *args, **kwargs):
+        conn = connect(database, *args, factory=Tracked, **kwargs)
+        conn.name = str(database)
+        return conn
+
+    monkeypatch.setattr(sqlite3, "connect", tracked)
+    try:
+        response = client.post("/api/library/restore", json={"backup": corrupt.name})
+        assert response.status_code == 422
+        assert any(corrupt.name in name for name in closed)
     finally:
         corrupt.unlink(missing_ok=True)
 

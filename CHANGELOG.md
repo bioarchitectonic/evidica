@@ -21,6 +21,9 @@ release is 1.2.5. What `main` holds so far:
   not affected.
 - The footer of the page shows the version that is running. In 1.2.5 it still
   said v1.2.4.
+- A restore that is rejected no longer leaves the backup file open. On Windows
+  an open file cannot be deleted or replaced, so the rejected backup stayed
+  locked for a while.
 - PDF exports are drawn at regular weight. The bundled Noto Sans KR was a
   variable font, and PDF exports drew it at its default weight, which is Thin.
 

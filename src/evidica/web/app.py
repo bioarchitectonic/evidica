@@ -4,6 +4,7 @@ Run it with the double-click launcher (start_mac.command / start_windows.bat)
 or `python -m evidica.cli serve`. All actions (search, triage sync, download)
 happen through the UI; long downloads run as background jobs with progress.
 """
+from contextlib import closing
 import threading
 import uuid
 import shutil
@@ -635,7 +636,9 @@ def _restore_library_unlocked(req: RestoreReq):
     previous_backup = None
     try:
         uri = selected.resolve().as_uri() + "?mode=ro"
-        with sqlite3.connect(uri, uri=True) as check:
+        # closing(): the connection's own "with" ends a transaction and leaves
+        # the file open, and Windows cannot delete or replace an open file.
+        with closing(sqlite3.connect(uri, uri=True)) as check:
             integrity = check.execute("PRAGMA integrity_check(1)").fetchone()
             has_papers = check.execute(
                 "SELECT 1 FROM sqlite_master WHERE type='table' AND name='papers'"
