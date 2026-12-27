@@ -1,5 +1,6 @@
 """Route-level smoke tests via FastAPI TestClient (uses the temp DB)."""
 from fastapi.testclient import TestClient
+from evidica import __version__
 from evidica.web.app import app, pipe
 from evidica.models import Paper
 
@@ -95,6 +96,9 @@ def test_stats_methods_and_detection_endpoints():
     assert client.get("/api/papers/nope/stats-methods").status_code == 404
     # /api/papers stays untouched (no per-row detection cost on Library/Citation)
     assert "stats_methods" not in client.get("/api/papers").json()[0]
+
+def test_page_footer_shows_the_package_version():
+    assert f">Evidica v{__version__} · " in client.get("/").text
 
 def test_ui_fonts_are_bundled():
     html = client.get("/").text

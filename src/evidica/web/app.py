@@ -529,7 +529,8 @@ _reconcile_linked_sources()
 # ---- page -------------------------------------------------------------
 @app.get("/", response_class=HTMLResponse)
 def index():
-    return (HERE / "index.html").read_text(encoding="utf-8")
+    return (HERE / "index.html").read_text(encoding="utf-8").replace(
+        "{{version}}", __version__)
 
 
 # ---- reads ------------------------------------------------------------
