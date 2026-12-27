@@ -1,5 +1,6 @@
 """Evidence Chain v1.2 API contract and atomic citation workflow."""
 from io import BytesIO
+import json
 from pathlib import Path
 import zipfile
 
@@ -89,6 +90,11 @@ def test_group_search_attach_review_verify_and_export():
     with zipfile.ZipFile(BytesIO(exported.content)) as archive:
         assert "evidence-chain.pdf" in archive.namelist()
         assert "manifest.sha256" in archive.namelist()
+        data = json.loads(archive.read("evidence-chain.json"))
+    assert data["generator"]["name"] == "Evidica"
+    assert searched.json()["id"] in [run["id"] for run in data["search_runs"]]
+    assert "results_json" not in data["search_runs"][0]
+    assert all(json.loads(event["event_json"]) == event["event"] for event in data["events"])
 
 
 def test_revision_conflict_and_manual_citation_repair_contract():

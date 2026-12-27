@@ -11,6 +11,7 @@ import zipfile
 from pathlib import Path
 from typing import Any
 
+from . import __version__
 from .manuscript import (ManuscriptStore, RevisionConflict, append_evidence_event,
                          body_sha256, canonical_json, inline_citation)
 from .stages.cite import cite
@@ -837,9 +838,22 @@ class EvidenceChainStore:
         out = []
         for row in rows:
             item = dict(row)
-            item["event"] = self._json(item.pop("event_json"), {})
+            # event_json is the text that was hashed; event is the same, parsed.
+            item["event"] = self._json(item["event_json"], {})
             out.append(item)
         return out
+
+    def search_runs(self, manuscript_id: str = "main") -> list[dict]:
+        # results_json stays out: it holds the text of every candidate passage.
+        with self.manuscripts.conn() as c:
+            rows = c.execute(
+                """SELECT r.id,r.group_id,r.version_number,r.query,r.algorithm,
+                          r.result_limit,r.actor_name,r.actor_role,r.created_at
+                   FROM passage_search_runs r
+                   JOIN evidence_groups g ON g.id=r.group_id
+                   WHERE g.manuscript_id=? ORDER BY r.created_at,r.id""",
+                (manuscript_id,)).fetchall()
+        return [dict(row) for row in rows]
 
     def verify_audit(self, manuscript_id: str = "main") -> dict:
         with self.manuscripts.conn() as c:
@@ -875,6 +889,7 @@ class EvidenceChainStore:
         complete = bool(groups) and not incomplete and audit["valid"]
         return {
             "format": "evidica-evidence-chain-v1",
+            "generator": {"name": "Evidica", "version": __version__},
             "generated_at": time.time(),
             "verification_status": "complete" if complete else "incomplete",
             "incomplete_groups": incomplete,
@@ -883,6 +898,7 @@ class EvidenceChainStore:
                             "created_at", "updated_at")},
             "groups": groups,
             "unassigned_evidence": self.legacy_unassigned(manuscript_id),
+            "search_runs": self.search_runs(manuscript_id),
             "events": self.events(manuscript_id),
             "audit": audit,
         }

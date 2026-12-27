@@ -10,6 +10,7 @@ from pathlib import Path
 import pdfplumber
 import pytest
 
+from evidica import __version__
 from evidica.db import Database
 from evidica.evidence_chain import (EvidenceChainConflict, EvidenceChainStore,
                                     evidence_chain_zip)
@@ -378,6 +379,26 @@ def test_export_zip_has_json_markdown_pdf_and_valid_manifest(tmp_path):
         assert exported["verification_status"] == "incomplete"
         assert exported["audit"]["valid"] is True
 
+
+def test_export_names_its_generator_and_carries_searches_and_hashed_event_text(tmp_path):
+    manuscripts, chain, group = _ready_store(tmp_path)
+    _attach(manuscripts, chain, group)
+    # Through JSON and back, as a reader of the exported file gets it.
+    data = json.loads(json.dumps(chain.export_data(current_hashes={"123": "a" * 64})))
+    assert data["format"] == "evidica-evidence-chain-v1"
+    assert data["generator"] == {"name": "Evidica", "version": __version__}
+    run, = data["search_runs"]
+    assert set(run) == {"id", "group_id", "version_number", "query", "algorithm",
+                        "result_limit", "actor_name", "actor_role", "created_at"}
+    assert run["query"] == "exact claim supported" and run["group_id"] == group["id"]
+    assert run["id"] == data["groups"][0]["evidence"][0]["passage_search_run_id"]
+    previous = ""
+    for event in data["events"]:
+        assert json.loads(event["event_json"]) == event["event"]
+        assert event["event_hash"] == hashlib.sha256(
+            (previous + event["event_json"]).encode("utf-8")).hexdigest()
+        previous = event["event_hash"]
+    assert previous == data["audit"]["head_hash"] and len(data["events"]) == 2
 
 
 def test_manuscript_v1_to_v2_migration_is_backed_up_and_preserves_draft(tmp_path):

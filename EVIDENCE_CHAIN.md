@@ -132,6 +132,21 @@ contains:
 - `evidence-chain.pdf`
 - `manifest.sha256`
 
+From 1.2.6, `evidence-chain.json` also carries:
+
+- `generator`: the name and version of the program that wrote the export.
+- `search_runs`: one entry per evidence search, with `id`, `group_id`,
+  `version_number`, `query`, `algorithm`, `result_limit`, `actor_name`,
+  `actor_role` and `created_at`. An evidence item names its search in
+  `passage_search_run_id`. The passages a search returned are not exported.
+- `events[].event_json`: the exact text that was hashed for the event.
+  `events[].event` is the same content, parsed, as before. A reader can
+  recompute the chain from `event_json` and does not have to serialise `event`
+  again.
+
+The format name stays `evidica-evidence-chain-v1`, because these changes only
+add fields. An export from an earlier version has none of the three.
+
 The PDF uses bundled Noto Sans KR under SIL OFL 1.1. Exports include claims,
 statuses, exact quotes, roles, notes, actor labels, pages/citations, compact
 search/dedup provenance, and event history. They exclude provider raw payloads,
