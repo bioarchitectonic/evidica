@@ -134,8 +134,9 @@ export EVIDICA_OBSIDIAN="$HOME/path/to/your-vault" # for triage sync
 ```
 
 Values entered in the app's Settings are stored in
-`evidica_work/evidica_settings.json` (file mode 600). That file and the whole
-`evidica_work/` folder are git-ignored; environment variables override it.
+`evidica_work/evidica_settings.json` (file mode 600 on macOS and Linux). That
+file and the whole `evidica_work/` folder are git-ignored; environment
+variables override it.
 
 ### Command line
 

@@ -3,7 +3,10 @@ from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor
 import json
+import os
 import stat
+
+import pytest
 
 from evidica import settings
 from evidica.db import Database
@@ -16,6 +19,15 @@ from evidica.search import (
     SearchProvider,
 )
 from evidica.stages.search import SearchStage
+
+
+def assert_owner_only(path):
+    """The file can be read and written by its owner alone (mode 600)."""
+    if os.name != "posix":
+        # Windows has no such mode: os.chmod changes the read-only flag there
+        # and nothing else. The rest of the test has run by now.
+        pytest.skip("mode 600 is checked on macOS and Linux only")
+    assert stat.S_IMODE(path.stat().st_mode) == 0o600
 
 
 class ProbeProvider(SearchProvider):
@@ -116,7 +128,7 @@ def test_parallel_provider_checks_are_atomic_and_settings_are_owner_only(
     health = settings.provider_health()
     assert set(health) == {"pubmed", "openalex", "europepmc"}
     assert {record["status"] for record in health.values()} == {"ok"}
-    assert stat.S_IMODE(settings.SETTINGS_PATH.stat().st_mode) == 0o600
+    assert_owner_only(settings.SETTINGS_PATH)
 
 
 def test_read_repairs_permissions_on_a_preexisting_v11_settings_file(
@@ -129,7 +141,7 @@ def test_read_repairs_permissions_on_a_preexisting_v11_settings_file(
     monkeypatch.setattr(settings, "SETTINGS_PATH", legacy)
 
     assert settings.effective()["ncbi_api_key"] == "legacy-secret"
-    assert stat.S_IMODE(legacy.stat().st_mode) == 0o600
+    assert_owner_only(legacy)
 
 
 def test_public_settings_expose_health_and_key_flags_but_never_key_values(
