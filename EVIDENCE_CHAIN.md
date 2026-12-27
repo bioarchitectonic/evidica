@@ -214,7 +214,13 @@ It makes six checks:
 
 The exit code is 0 when every check holds and 1 otherwise. `--json` prints the
 result for another program. A file that is not an export, a damaged archive
-included, gives `NOT verified` and exit code 1.
+included, gives `NOT verified` and exit code 1. So does an archive that holds
+a name other than a plain file name, two names that differ only in the case of
+their letters or in a dot at the end, or an entry that is named differently in
+the list of the archive and at its data: after unpacking, the file that was
+checked might not be the one that is read. These rules do not catch every archive that another
+program unpacks differently, so after unpacking an archive, run
+`evidica verify` on the folder. The output for an archive says so.
 
 What a passing result means:
 

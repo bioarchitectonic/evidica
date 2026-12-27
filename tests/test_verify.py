@@ -348,10 +348,47 @@ def test_what_is_not_an_export_is_refused_without_a_crash(sound, tmp_path, monke
     path.write_bytes(sound)
     with zipfile.ZipFile(path, "a") as archive, pytest.warns(UserWarning, match="Duplicate"):
         archive.writestr("evidence-chain.json", "{}")       # a second copy of one name
-    assert "appears twice" in verify_export(path)["error"]
+    assert "unpack to one file" in verify_export(path)["error"]
     path.write_bytes(sound)
     monkeypatch.setattr("evidica.verify.MAX_BYTES", 100)
     assert "too large" in verify_export(path)["error"]
+
+
+@pytest.mark.parametrize("twin", [
+    "EVIDENCE-CHAIN.JSON", "evidence-chain.json.",                    # one file on macOS or Windows
+    "./evidence-chain.json", "folder\\evidence-chain.json", "C:evidence-chain.json",
+    "evidence-chain.json\t", "evidence-chain.json;1", "evidence-chain.json "])
+def test_a_second_member_that_unpacks_onto_a_checked_file_is_refused(sound, tmp_path, twin):
+    # The honest member would be the one that is checked, and after unpacking
+    # the other one would lie in its place.
+    def add(members):
+        members[twin] = members["evidence-chain.json"].replace(b"exact", b"wrong")
+    path = tmp_path / "export.zip"
+    path.write_bytes(_rezip(sound, add))
+    report = verify_export(path)
+    assert report["verified"] is False and " in the archive " in report["error"]
+
+
+def test_a_member_named_differently_at_its_data_is_refused(sound, tmp_path):
+    # The list of the archive says "evidence-notes.text", the entry itself says
+    # "evidence-chain.json". Some programs unpack by the second name.
+    def add(members):
+        members["evidence-notes.text"] = members["evidence-chain.json"].replace(b"exact", b"wrong")
+    packed = _rezip(sound, add)
+    assert packed.count(b"evidence-notes.text") == 2            # at the data, and in the list
+    path = tmp_path / "export.zip"
+    path.write_bytes(packed.replace(b"evidence-notes.text", b"evidence-chain.json", 1))
+    report = verify_export(path)
+    assert report["verified"] is False and "differ" in report["error"]
+
+
+def test_the_result_for_an_archive_says_to_check_the_folder_too(sound, tmp_path):
+    path = tmp_path / "export.zip"
+    path.write_bytes(sound)
+    assert "after unpacking" in verify_export(path)["not_checked"]
+    with zipfile.ZipFile(path) as archive:
+        archive.extractall(tmp_path / "unpacked")
+    assert "after unpacking" not in verify_export(tmp_path / "unpacked")["not_checked"]
 
 
 def test_a_member_is_read_no_further_than_the_size_the_archive_states(sound, tmp_path):

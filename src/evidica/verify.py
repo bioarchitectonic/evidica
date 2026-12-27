@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import zipfile
 from contextlib import contextmanager
 from pathlib import Path
@@ -25,6 +26,9 @@ NOT_CHECKED = (
     "three reports (Markdown, PDF, web page) and the rest of that file, such as paper "
     "details, labels, notes of claims that are not reviewed and search records, are "
     "covered by manifest.sha256 alone, and that file can be written again.")
+ARCHIVE_NOTE = (
+    "This was the archive. A program that unpacks it can be made to write files that "
+    "were not checked here, so run the check again on the folder after unpacking.")
 # What an evidence_added event holds of the passage it froze, from 1.2.6.
 PASSAGE = ("quote_sha256", "page", "document_sha256")
 
@@ -45,12 +49,20 @@ def _opened(path: Path):
     else:
         with zipfile.ZipFile(path) as archive:
             names = archive.namelist()
-            if len(names) != len(set(names)):
-                # Which copy counts differs between tools, so one could be checked
-                # here and another one read after unpacking.
-                raise ValueError("a file name appears twice in the archive")
+            # The file that is checked has to be the one that is read after
+            # unpacking. An export holds plain file names. Programs that unpack
+            # drop folders, drive letters, control characters and more from other
+            # names, macOS and Windows take "X" for "x", and Windows drops a dot at
+            # the end, so two members could end up as one file.
+            if not all(re.fullmatch(r"[A-Za-z0-9._-]+", name) for name in names):
+                raise ValueError("a name in the archive is not a plain file name")
+            unpacked = [name.casefold().rstrip(".") for name in names]
+            if len(unpacked) != len(set(unpacked)):
+                raise ValueError("two names in the archive unpack to one file")
             if sum(info.file_size for info in archive.infolist()) > MAX_BYTES:
                 raise ValueError("the archive is too large to be an export")
+            for name in names:
+                archive.open(name).close()     # fails if the name at the data is another one
 
             def read(name):
                 # No more than the size the archive states: the size is a claim of
@@ -254,7 +266,7 @@ def verify_export(path: str | Path) -> dict:
         checks=[{"check": name, "ok": not problems, "summary": summary,
                  "problems": problems}
                 for name, (summary, problems) in results.items()],
-        not_checked=NOT_CHECKED)
+        not_checked=NOT_CHECKED if Path(path).is_dir() else f"{NOT_CHECKED} {ARCHIVE_NOTE}")
     report["verified"] = all(check["ok"] for check in report["checks"])
     return report
 
