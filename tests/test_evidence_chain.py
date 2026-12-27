@@ -420,6 +420,16 @@ def test_export_reads_its_groups_and_events_in_step(tmp_path):
     assert data["audit"]["event_count"] == 2
 
 
+def test_the_pdf_font_is_a_static_file():
+    # reportlab draws a variable font at its default weight only, and for the
+    # variable Noto Sans KR that weight is Thin.
+    font = (Path(__file__).parents[1] / "src" / "evidica" / "assets" / "fonts"
+            / "NotoSansKR-Regular.ttf").read_bytes()
+    tables = {font[12 + 16 * index:16 + 16 * index]
+              for index in range(int.from_bytes(font[4:6], "big"))}
+    assert b"glyf" in tables and b"fvar" not in tables
+
+
 def test_manuscript_v1_to_v2_migration_is_backed_up_and_preserves_draft(tmp_path):
     path = tmp_path / "legacy-manuscripts.db"
     legacy = sqlite3.connect(path)

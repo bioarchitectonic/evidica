@@ -35,6 +35,17 @@ The complete license of each font is bundled next to it in
 files from the google/fonts repository (commit
 `47d54ca1ebb14fd864695f1d39dc734f39017c33`), renamed only on disk.
 
+`NotoSansKR-Regular.ttf` is a modified file: a static instance at weight 400,
+made for Evidica 1.2.6 from the variable Noto Sans KR file that earlier
+versions bundled under the same name (SHA-256
+`194018e6b2b293a7964f037b25c0249ce1418bc9ab3c971060a03aa57861e252`). PDF
+exports draw a variable font at its default weight, which for that file is
+Thin. The instance was made with fontTools 4.69.1,
+`instancer.instantiateVariableFont(font, {"wght": 400}, updateFontNames=True)`
+on a font opened with `recalcTimestamp=False`, and has SHA-256
+`a5de2fc691da377bda97300f151260362cdb606f8809e18904d3ebe251286f07`. It keeps
+the name Noto Sans KR and does not use the reserved font name of its license.
+
 ## External services (used over the network; no code bundled)
 
 - NCBI E-utilities (PubMed) — subject to NCBI usage policies
