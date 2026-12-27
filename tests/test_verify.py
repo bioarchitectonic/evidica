@@ -15,7 +15,7 @@ import pytest
 from evidica.cli import main
 from evidica.evidence_chain import EvidenceChainStore, evidence_chain_zip
 from evidica.manuscript import ManuscriptStore, canonical_json
-from evidica.verify import verify_export
+from evidica.verify import load_export, verify_export
 from test_evidence_chain import _attach, _result
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -330,9 +330,24 @@ def test_an_export_from_1_2_5_or_earlier_still_verifies(sound, tmp_path):
         _other_quote(data)
     path.write_bytes(_rezip(sound, _edited(older_with_another_quote)))
     assert verify_export(path)["verified"]
-    # The export that ships in the repository.
-    demo = ROOT / "examples" / "evidence-chain-demo" / "out" / "evidence-chain-demo.zip"
-    assert verify_export(demo)["verified"]
+    # A real one: the demo as Evidica 1.2.2 exported it.
+    report = verify_export(ROOT / "tests" / "fixtures" / "evidence_chain" / "export-1.2.2.zip")
+    assert report["verified"] and report["event_count"] == 13
+    assert report["checks"][4]["summary"].endswith("file hash of 0 of them")
+
+
+def test_the_demo_that_ships_verifies_and_holds_every_kind_of_event():
+    demo = ROOT / "examples" / "evidence-chain-demo" / "out"
+    for export in (demo / "evidence-chain-demo.zip", demo / "unpacked"):
+        report = verify_export(export)
+        assert report["verified"], report
+        assert report["checks"][4]["summary"].endswith("file hash of 7 of them")
+    record = load_export(demo / "unpacked")
+    # The numbers and the states that the README files name.
+    kinds = {event["event_type"] for event in record["events"]}
+    assert (len(record["events"]), len(kinds)) == (19, 8)
+    assert [group["effective_status"] for group in record["groups"]] == [
+        "reviewed", "reviewed", "draft", "needs_review"]
 
 
 def test_an_export_of_another_tool_is_read(sound, tmp_path, capsys):

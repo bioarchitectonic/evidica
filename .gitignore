@@ -33,9 +33,12 @@ pdfs/
 *.pdf
 *.log
 
-# archives, except the one approved synthetic demo
+# archives, except the approved synthetic demo, its unpacked report, and the
+# demo export of 1.2.2 that the tests keep as an export of an earlier version
 *.zip
 !examples/evidence-chain-demo/out/evidence-chain-demo.zip
+!examples/evidence-chain-demo/out/unpacked/evidence-chain.pdf
+!tests/fixtures/evidence_chain/export-1.2.2.zip
 
 # internal working material
 _archive/

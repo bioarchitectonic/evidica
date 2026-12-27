@@ -42,6 +42,11 @@ so a single changed event is reported once.
 | `changed-event.json` | the same chain with one word changed in one event | one `event_hash_mismatch` |
 | `removed-event.json` | the same chain with one event left out | both errors at the event that followed |
 
+`export-1.2.2.zip` is not a vector. It is a whole export, the synthetic demo as
+Evidica 1.2.2 wrote it on 2026-08-18, and it shipped as the demo until 1.2.5.
+`tests/test_verify.py` checks that `evidica verify` still accepts it: its
+events have no `event_json` and hold no passage.
+
 ## Where they come from
 
 The events were written once, on 2026-12-27, by a development build of

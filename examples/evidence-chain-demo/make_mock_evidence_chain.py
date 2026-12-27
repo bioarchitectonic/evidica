@@ -13,19 +13,21 @@ passage indexing -> manuscript save -> Evidence Group creation from an exact
 claim selection -> persisted BM25 passage search -> evidence attachment with
 frozen snapshots + managed citations (one transaction) -> human review ->
 claim drift (needs_review) -> tamper-evident audit verification -> export.
+On the way a label is corrected, a role is set after attaching, a passage is
+removed, a reworded claim is linked again and a hand-edited citation is
+repaired, so the record holds all eight kinds of event.
 
 Run from the Evidica app root (needs requirements.txt + requirements-dev.txt):
 
     python examples/evidence-chain-demo/make_mock_evidence_chain.py
 
 Output: examples/evidence-chain-demo/out/
-    evidence-chain-demo.zip     the real audit export (json / md / pdf / sha256)
-    unpacked/                   the same four files, unzipped for reading
+    evidence-chain-demo.zip     the real audit export (json / md / pdf / html / sha256)
+    unpacked/                   the same five files, unzipped for reading
     demo-summary.json           what was created, with group states
 """
 import json
 import os
-import shutil
 import sys
 import tempfile
 import zipfile
@@ -41,14 +43,16 @@ OUT = HERE / "out"
 # can afterwards open the same data in the app:
 #   EVIDICA_WORK_DIR=/tmp/evidica_demo python3 examples/evidence-chain-demo/make_mock_evidence_chain.py
 #   EVIDICA_WORK_DIR=/tmp/evidica_demo PYTHONPATH=src python3 -m evidica.cli serve
-WORK = Path(os.environ.setdefault("EVIDICA_WORK_DIR",
-                                  tempfile.mkdtemp(prefix="evidica_mock_")))
+if "EVIDICA_WORK_DIR" not in os.environ:
+    os.environ["EVIDICA_WORK_DIR"] = tempfile.mkdtemp(prefix="evidica_mock_")
+WORK = Path(os.environ["EVIDICA_WORK_DIR"])
 sys.path.insert(0, str(APP_ROOT / "src"))
 
 from fastapi.testclient import TestClient          # noqa: E402
 from reportlab.lib.pagesizes import letter          # noqa: E402
 from reportlab.pdfgen import canvas                 # noqa: E402
 
+from evidica import __version__                     # noqa: E402
 from evidica.models import Paper                    # noqa: E402
 from evidica.web.app import app, pipe               # noqa: E402
 
@@ -174,7 +178,8 @@ MANUSCRIPT = (
 )
 
 CLAIMS = [
-    {   # reviewed, multi-paper cluster incl. contrasting evidence
+    {   # reviewed, multi-paper cluster incl. contrasting evidence; the third
+        # source is attached unclassified and given its role afterwards
         "label": "Monitoring + feedback claim",
         "text": "Electronic monitoring with unit-level feedback increases hand "
                 "hygiene adherence in intensive care.",
@@ -184,21 +189,28 @@ CLAIMS = [
                    ("90000006", "Direct support",
                     "Synthetic stepped-wedge; dashboards +6 points."),
                    ("90000003", "Contrasting evidence",
-                    "Education-only pooled effect small and unstable — the effect "
+                    "Education-only pooled effect small and unstable: the effect "
                     "is not from awareness alone.")],
+        "classify_later": "90000003",
         "review": True,
     },
-    {   # reviewed, single support
+    {   # reviewed, single support; the sentence is reworded and linked again
         "label": "Education-only decay claim",
         "text": "Education-only programmes rarely sustain adherence beyond six "
                 "months.",
         "query": "education alone adherence decayed six months",
         "attach": [("90000003", "Direct support",
                     "Decay to baseline within six months in 9/11 synthetic trials.")],
+        # Both wordings have the same length on purpose: the citation behind
+        # the sentence then stays in its place. With another length the app
+        # wants the citation repaired before the claim can be linked again.
+        "reword": ("rarely sustain", "seldom sustain"),
         "review": True,
     },
-    {   # draft with a limitation role — deliberately left unreviewed
+    {   # draft with a limitation role, deliberately left unreviewed; its label
+        # is corrected, a wrong passage is removed, its citation is repaired
         "label": "Audit overestimation claim",
+        "first_label": "Audit claim",
         "text": "Direct observation audits overestimate baseline adherence.",
         "query": "overt observation audits overestimated adherence percentage points",
         "attach": [("90000004", "Direct support",
@@ -206,6 +218,8 @@ CLAIMS = [
         "extra": [("90000004", "Hawthorne effect largest first audit week",
                    "Limitation",
                    "Single synthetic setting; first-week effect largest.")],
+        "mistake": "90000002",
+        "citation_edit": ("&", "and"),
         "review": False,
     },
     {   # will be broken on purpose -> needs_review (claim drift demo)
@@ -226,7 +240,7 @@ def make_pdf(paper: dict) -> bytes:
     page.setFont("Helvetica-Bold", 13)
     page.drawString(72, 750, paper["title"][:90])
     page.setFont("Helvetica-Oblique", 9)
-    page.drawString(72, 732, "SYNTHETIC DATA — generated for the Evidica Evidence "
+    page.drawString(72, 732, "SYNTHETIC DATA, generated for the Evidica Evidence "
                              "Chain demo. Not a real publication.")
     page.setFont("Helvetica-Bold", 12)
     page.drawString(72, 700, "ABSTRACT")
@@ -274,7 +288,6 @@ def must(response, step: str):
 def main() -> None:
     # overwrite-in-place: some mounted filesystems refuse deletes, and every
     # artifact below is rewritten in full anyway
-    shutil.rmtree(OUT, ignore_errors=True)
     (OUT / "unpacked").mkdir(parents=True, exist_ok=True)
 
     must(client.post("/api/settings", json=ACTOR), "set audit actor")
@@ -295,55 +308,107 @@ def main() -> None:
     # 2) manuscript
     draft = must(client.get("/api/manuscript"), "read manuscript")
     saved = must(client.put("/api/manuscript", json={
-        "title": "Hand hygiene adherence interventions — SYNTHETIC demo review",
+        "title": "Hand hygiene adherence interventions: SYNTHETIC demo review",
         "body": MANUSCRIPT, "citation_style": "apa",
         "revision": draft["revision"]}), "save manuscript")
     revision = saved["revision"]
 
     # 3) evidence groups: exact selection -> persisted BM25 -> attach -> review
-    group_ids = {}
+    def save_body(body: str, step: str) -> dict:
+        current = must(client.get("/api/manuscript"), f"read for {step}")
+        return must(client.put("/api/manuscript", json={
+            "title": current["title"], "body": body,
+            "citation_style": current["citation_style"],
+            "revision": current["revision"]}), step)
+
+    def attach(base, revision, query, source_id, role, note):
+        """Search for the claim and attach the passage of that source. Gives the
+        revision of the manuscript afterwards and the id of the new link."""
+        searched = must(client.post(f"{base}/search", json={
+            "query": query, "limit": 8, "revision": revision}), f"search for {source_id}")
+        result = next(item for item in searched["results"]
+                      if item["source_id"] == source_id)
+        attached = must(client.post(f"{base}/evidence", json={
+            "search_run_id": searched["id"], "source_id": source_id,
+            "passage_id": result["id"], "evidence_role": role,
+            "note": note, "revision": revision}), f"attach {source_id}")
+        link_id = next(item["id"] for item in attached["group"]["evidence"]
+                       if (item["source_id"], item["passage_id"]) == (source_id, result["id"]))
+        return attached["manuscript"]["revision"], link_id
+
     for claim in CLAIMS:
+        base = "/api/manuscript/evidence-groups"
         body = must(client.get("/api/manuscript"), "re-read manuscript")["body"]
         start = body.index(claim["text"])
-        created = must(client.post("/api/manuscript/evidence-groups", json={
-            "start": start, "end": start + len(claim["text"]),
-            "revision": revision, "label": claim["label"]}),
+        created = must(client.post(base, json={
+            "start": start, "end": start + len(claim["text"]), "revision": revision,
+            "label": claim.get("first_label", claim["label"])}),
             f"create group {claim['label']}")
-        group_id = created["group"]["id"]
-        group_ids[claim["label"]] = group_id
+        base = f"{base}/{created['group']['id']}"
+        # The label is corrected after the claim was created.
+        if "first_label" in claim:
+            must(client.patch(base, json={"label": claim["label"], "revision": revision}),
+                 f"rename {claim['label']}")
+
         plan = ([(claim["query"], s, r, n) for s, r, n in claim["attach"]] +
                 [(q, s, r, n) for s, q, r, n in claim.get("extra", [])])
         for query, source_id, role, note in plan:
-            searched = must(client.post(
-                f"/api/manuscript/evidence-groups/{group_id}/search",
-                json={"query": query, "limit": 8, "revision": revision}),
-                f"search for {claim['label']}")
-            result = next(item for item in searched["results"]
-                          if item["source_id"] == source_id)
-            attached = must(client.post(
-                f"/api/manuscript/evidence-groups/{group_id}/evidence",
-                json={"search_run_id": searched["id"], "source_id": source_id,
-                      "passage_id": result["id"], "evidence_role": role,
-                      "note": note, "revision": revision}),
-                f"attach {source_id} to {claim['label']}")
-            revision = attached["manuscript"]["revision"]
+            if source_id == claim.get("classify_later"):
+                # Attached first, and given its role and its note afterwards.
+                revision, link_id = attach(base, revision, query, source_id, "Unclassified", "")
+                must(client.patch(f"{base}/evidence/{link_id}", json={
+                    "evidence_role": role, "note": note, "revision": revision}),
+                    f"classify {source_id} in {claim['label']}")
+            else:
+                revision, _ = attach(base, revision, query, source_id, role, note)
+        # A passage of the wrong paper is attached and removed again.
+        if "mistake" in claim:
+            revision, link_id = attach(base, revision, claim["query"], claim["mistake"],
+                                       "Background", "")
+            removed = must(client.request(
+                "DELETE", f"{base}/evidence/{link_id}", json={"revision": revision}),
+                f"remove {claim['mistake']} from {claim['label']}")
+            revision = removed["manuscript"]["revision"]
+        # The citation is edited by hand in the text. That locks the claim until a
+        # human repairs the citation.
+        if "citation_edit" in claim:
+            old, new = claim["citation_edit"]
+            group = must(client.get(base), "read group")["group"]
+            body = must(client.get("/api/manuscript"), "read for citation edit")["body"]
+            edited = group["citation_text"].replace(old, new)
+            assert edited != group["citation_text"], group["citation_text"]
+            revision = save_body(
+                body[:group["citation_start"]] + edited + body[group["citation_end"]:],
+                "save hand-edited citation")["revision"]
+            repaired = must(client.post(f"{base}/citation/repair", json={
+                "start": group["citation_start"],
+                "end": group["citation_start"] + len(edited), "revision": revision}),
+                f"repair citation of {claim['label']}")
+            revision = repaired["manuscript"]["revision"]
+        # The sentence is reworded, so its anchor is lost until a human links the
+        # claim to the new sentence.
+        if "reword" in claim:
+            old, new = claim["reword"]
+            reworded = claim["text"].replace(old, new)
+            body = must(client.get("/api/manuscript"), "read for rewording")["body"]
+            saved = save_body(body.replace(claim["text"], reworded), "save reworded claim")
+            start = saved["body"].index(reworded)
+            relinked = must(client.post(f"{base}/reanchor", json={
+                "start": start, "end": start + len(reworded),
+                "revision": saved["revision"]}), f"relink {claim['label']}")
+            revision = relinked["manuscript"]["revision"]
         if claim["review"]:
-            reviewed = must(client.post(
-                f"/api/manuscript/evidence-groups/{group_id}/review",
-                json={"revision": revision}), f"review {claim['label']}")
+            reviewed = must(client.post(f"{base}/review", json={"revision": revision}),
+                            f"review {claim['label']}")
             assert reviewed["group"]["status"] == "reviewed"
 
     # 4) claim drift: reword the definition claim -> its anchor goes missing and
     #    the group locks as needs_review (the human must re-anchor; no guessing)
-    current = must(client.get("/api/manuscript"), "read for drift")
-    drifted = current["body"].replace(
+    body = must(client.get("/api/manuscript"), "read for drift")["body"]
+    save_body(body.replace(
         "an adherence opportunity follows the WHO five moments definition",
-        "opportunities are counted per the 2020 synthetic consensus rules")
-    saved = must(client.put("/api/manuscript", json={
-        "title": current["title"], "body": drifted,
-        "citation_style": current["citation_style"],
-        "revision": revision}), "save drifted manuscript")
-    revision = saved["revision"]
+        "opportunities are counted per the 2020 synthetic consensus rules"),
+        "save drifted manuscript")
 
     # 5) one legacy unassigned-inbox item (v1.1-style citation evidence)
     inbox = must(client.post("/api/manuscript/evidence",
@@ -364,13 +429,15 @@ def main() -> None:
     zip_path.write_bytes(exported.content)
     with zipfile.ZipFile(BytesIO(exported.content)) as archive:
         archive.extractall(OUT / "unpacked")
+    kinds = {event["event_type"] for event in json.loads(
+        (OUT / "unpacked" / "evidence-chain.json").read_text(encoding="utf-8"))["events"]}
+    assert len(kinds) == 8, sorted(kinds)
 
     groups = must(client.get("/api/manuscript/evidence-groups"),
                   "list groups")["groups"]
     summary = {
-        "generated_with": "Evidica v1.2.2 real code paths (FastAPI TestClient)",
+        "generated_with": f"Evidica v{__version__} real code paths (FastAPI TestClient)",
         "synthetic": True,
-        "work_dir_used_and_disposable": str(WORK),
         "papers": [{"pmid": p["pmid"], "doi": p["doi"], "title": p["title"]}
                    for p in PAPERS],
         "groups": [{"label": g["label"], "status": g["effective_status"],

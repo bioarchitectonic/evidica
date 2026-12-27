@@ -1,7 +1,6 @@
 {
-  "generated_with": "Evidica v1.2.2 real code paths (FastAPI TestClient)",
+  "generated_with": "Evidica v1.2.6 real code paths (FastAPI TestClient)",
   "synthetic": true,
-  "work_dir_used_and_disposable": "<temporary folder, discarded after the run>",
   "papers": [
     {
       "pmid": "90000001",
@@ -59,13 +58,13 @@
   "audit": {
     "manuscript_id": "main",
     "valid": true,
-    "event_count": 13,
-    "head_hash": "b9ff84bca706e518335ec6a537c1be17cb50605e0c6c57c5bc9fab38a04ad6fe",
+    "event_count": 19,
+    "head_hash": "5a0f98a3710288f12f16f91adb0a445fbdd179165c6459a499aabe9b9cf34cb9",
     "errors": [],
     "verification": "tamper-evident",
     "incomplete_groups": [
-      "eg_0fa60cd0cb52465bb1c986465fde23b8",
-      "eg_41178e60525f42ccaef7c094734d84dc"
+      "eg_21559e86c7c446119f3e7092fda93713",
+      "eg_f805f8b6f70a4843b187a6e12f35a0cd"
     ],
     "verification_status": "incomplete"
   }
