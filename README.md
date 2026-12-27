@@ -67,6 +67,10 @@ judgment is the user's; Evidica only records the trace.
 
 Evidica is not on PyPI yet. Install it from a clone.
 
+The `main` branch holds the development version, `1.2.6.dev0`, described at
+the top of [`CHANGELOG.md`](CHANGELOG.md). For the latest release, run
+`git checkout v1.2.5` after cloning and follow the README of that version.
+
 Evidica needs Python 3.11 or newer and is tested on macOS and Linux. The
 native-window launcher needs Python 3.11 to 3.13. A Windows launcher is
 included but is not regularly tested.

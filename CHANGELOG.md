@@ -3,6 +3,71 @@
 Changes in each public release. The private development before 1.2.4 is
 summarised in [HISTORY.md](HISTORY.md).
 
+## 1.2.6 (in development)
+
+`main` holds version `1.2.6.dev0`. It is not a release: it has no tag, no
+archive on Zenodo and no package on PyPI, and it can still change. The latest
+release is 1.2.5. What `main` holds so far:
+
+### Fixed
+
+- The Evidence Chain audit log keeps its order when the system clock repeats a
+  value or steps back, and when two requests overlap. Each event is now
+  recorded with a time later than the event before it. Before, two such events
+  could be read back out of order; the chain then failed verification and
+  stayed that way, because events cannot be changed. A coarse clock makes this
+  possible in ordinary use: on Windows with Python 3.11 or 3.12 the clock
+  advances in steps of about 16 ms. Chains and exports that verified before are
+  not affected.
+- The footer of the page shows the version that is running. In 1.2.5 it still
+  said v1.2.4.
+- PDF exports are drawn at regular weight. The bundled Noto Sans KR was a
+  variable font, and PDF exports drew it at its default weight, which is Thin.
+
+### Added
+
+- `pyproject.toml`: Evidica installs with pip and has an `evidica` command.
+  `python -m evidica.cli` still works.
+- The Evidence Chain export (`evidence-chain.json`) carries three more fields:
+  `generator`, `search_runs` and `events[].event_json`, the exact text that was
+  hashed for each event. The format name stays `evidica-evidence-chain-v1`.
+- `evidica verify <export>` checks an exported Evidence Chain from its files
+  alone: the files against `manifest.sha256`, the event chain, the audit block,
+  and the claims, the evidence and the reviews against what the chain holds. A
+  head hash recorded elsewhere then covers which claims there are, their texts,
+  their evidence and its roles, and the reviews that stand. It needs no
+  database. Exports from 1.2.5 and earlier verify too.
+- The export zip holds `evidence-chain.html`: the report as one web page that
+  opens from the file with no network request and checks its own copy of the
+  record.
+- `evidica manifest <export> --with <file> --out <folder>` projects an export
+  to an Evidence Manifest in the 0.2 draft. Evidence notes are left out unless
+  `--include-notes` is given. A JSON Schema for the draft ships in the package,
+  and the draft of the specification is in `docs/evidence-manifest/`.
+- Test vectors for the Evidence Chain hash rule, in
+  `tests/fixtures/evidence_chain/`, that another implementation can run.
+- Continuous integration: the tests on Ubuntu and macOS with Python 3.11 to
+  3.15, a build-and-install check, and the tests on Windows as a job that
+  reports without blocking.
+
+### Changed
+
+- The Evidence Chain PDF and Markdown reports are redesigned: a summary with
+  the export time, the head hash and the command that checks the export; each
+  claim with its status, reviewer and evidence; the sources; and the decision
+  history as a table with times and hash prefixes.
+- Evidica needs Python 3.11 or newer.
+- The package moved to `src/evidica/`. The launch scripts work as before, and
+  a clone still keeps its data in `evidica_work/` inside the folder.
+- An installed copy keeps its data in `~/Evidica` wherever it is installed.
+- `requirements.txt` no longer pins urllib3.
+- An archived claim no longer makes an export incomplete. An export is
+  complete when every claim that is not archived is reviewed, as the app
+  already showed it.
+
+Still to come before 1.2.6 is released: a regenerated synthetic demo, and the
+release itself.
+
 ## 1.2.5 (2026-10-17)
 
 ### Fixed
