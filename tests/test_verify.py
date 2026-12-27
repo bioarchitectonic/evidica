@@ -174,6 +174,10 @@ def _other_file_hash(data):
     _rehashed(data["groups"][0])
 
 
+def _called_complete(data):
+    data["verification_status"] = "complete"      # the second claim is a draft
+
+
 def _quote_in_a_list(data):
     item = data["groups"][0]["evidence"][0]
     item["quote"] = [item["quote"]]       # JavaScript would read it as the same text
@@ -216,6 +220,7 @@ def _without_passages(data):
     (_other_page, ["evidence"]),
     (_other_file_hash, ["evidence", "reviews"]),
     (_quote_in_a_list, ["evidence"]),
+    (_called_complete, ["reviews"]),
 ])
 def test_a_changed_record_fails_the_check_that_covers_it(sound, tmp_path, change, failed):
     assert _failed(tmp_path, _rezip(sound, _edited(change))) == failed
@@ -266,6 +271,33 @@ def test_a_review_that_a_later_decision_ended_does_not_stand(tmp_path):
         forged = copy.deepcopy(updated)
         forged["groups"][0]["evidence"][1].update(change)
         assert _failed(tmp_path, evidence_chain_zip(forged, FONT)) == ["evidence"]
+
+
+def test_an_export_calls_itself_complete_only_for_what_its_claims_show(tmp_path):
+    manuscripts, chain, reviewed = _record(tmp_path)
+    who = dict(actor_name="Reviewer", actor_role="Author")
+    draft = next(group for group in chain.list_groups() if group["id"] != reviewed["id"])
+    chain.update_group(draft["id"], expected_revision=manuscripts.get()["revision"],
+                       archived=True, **who)
+    # One claim is reviewed. The other one is archived, which does not count.
+    complete = chain.export_data(current_hashes=HASHES)
+    assert complete["verification_status"] == "complete"
+    assert _failed(tmp_path, evidence_chain_zip(complete, FONT)) == []
+    # Versions up to 1.2.5 also counted archived claims: an export may say less.
+    assert _failed(tmp_path, evidence_chain_zip(
+        {**complete, "verification_status": "incomplete"}, FONT)) == []
+    # The source file has changed since the review, so the app asks for a new one.
+    stale = chain.export_data(current_hashes={"123": "f" * 64})
+    assert stale["verification_status"] == "incomplete"
+    assert _failed(tmp_path, evidence_chain_zip(
+        {**stale, "verification_status": "complete"}, FONT)) == ["reviews"]
+    # With the reviewed claim archived too, no claim is left that counts.
+    chain.update_group(reviewed["id"], expected_revision=manuscripts.get()["revision"],
+                       archived=True, **who)
+    none_left = chain.export_data(current_hashes=HASHES)
+    assert none_left["verification_status"] == "incomplete"
+    assert _failed(tmp_path, evidence_chain_zip(
+        {**none_left, "verification_status": "complete"}, FONT)) == ["reviews"]
 
 
 def test_a_file_changed_or_missing_after_the_export_fails_the_file_check(sound, tmp_path):

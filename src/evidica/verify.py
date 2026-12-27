@@ -234,6 +234,13 @@ def _reviews(data, state):
             problems.append(f"{group['id']}: the review basis does not match the reviewed content")
         elif (state.get(group["id"]) or {}).get("review") != basis:
             problems.append(f"{group['id']}: the chain holds no standing review for this claim")
+    # "complete" is the export's word for: every claim that is not archived is
+    # reviewed, and there is one. Versions up to 1.2.5 also counted archived
+    # claims, so their exports can say less than this rule and never more.
+    active = [group for group in data["groups"] if group.get("archived_at") is None]
+    if data.get("verification_status") == "complete" and not (
+            active and all(group.get("effective_status") == "reviewed" for group in active)):
+        problems.append("the export calls itself complete, and not every claim is reviewed")
     return (f"{len(reviewed)} reviewed claims against their review basis and the chain",
             problems)
 

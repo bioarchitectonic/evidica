@@ -176,7 +176,8 @@ pages/citations, compact search/dedup provenance, and event history. They
 exclude provider raw payloads, source PDFs, page images, API credentials, and
 secrets. Draft or warning-state exports are allowed but marked
 `verification_status: incomplete`. An archived claim is listed and does not
-count: an export is complete when every claim that is not archived is reviewed.
+count: an export is complete when it has a claim that is not archived and
+every such claim is reviewed.
 
 ## Verifying an export
 
@@ -210,7 +211,9 @@ It makes six checks:
 6. `reviews`: for each claim shown as reviewed, the `review_basis_hash` is
    recomputed from the claim hash, the citation text and the evidence links,
    and a review with that hash still stands in the chain. A review stands
-   until the next decision on its claim other than a new label.
+   until the next decision on its claim other than a new label. An export that
+   calls itself `complete` in `verification_status` has to show at least one
+   claim that is not archived, and every such claim as reviewed.
 
 The exit code is 0 when every check holds and 1 otherwise. `--json` prints the
 result for another program. A file that is not an export, a damaged archive
@@ -243,6 +246,10 @@ What a passing result means:
 - It does not cover the three reports either. The Markdown file, the PDF and
   the web page are checked against `manifest.sha256` only, and that file can
   be written again. The output of `verify` says so.
+- The chain holds decisions. When a source file changes, or a claim sentence
+  or its citation is edited in the manuscript, the app asks for a new review
+  and writes no event. The chain then still holds the earlier review, so a
+  matching head hash does not show that a review has lapsed in this way.
 - The source PDFs are not in an export, so whether a quote is in its source is
   not checked.
 

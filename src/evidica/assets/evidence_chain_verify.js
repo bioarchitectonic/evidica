@@ -171,6 +171,14 @@ function verifyRecord(data) {
       reviews.push(group.id + ": the chain holds no standing review for this claim");
     }
   });
+  // "complete" is the export's word for: every claim that is not archived is
+  // reviewed, and there is one.
+  var active = data.groups.filter(function (group) {
+    return group.archived_at === null || group.archived_at === undefined;
+  });
+  if (data.verification_status === "complete" && !(active.length && active.every(function (group) {
+    return group.effective_status === "reviewed";
+  }))) reviews.push("the export calls itself complete, and not every claim is reviewed");
 
   var checks = [
     {check: "chain", summary: events.length + " events, each hash recomputed from event_json",
