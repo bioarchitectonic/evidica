@@ -65,22 +65,27 @@ judgment is the user's; Evidica only records the trace.
 
 ## Install and run
 
-Evidica is not on PyPI yet (packaging is on the roadmap). Run it from a clone.
+Evidica is not on PyPI yet. Install it from a clone.
 
-Tested on Python 3.10, 3.11, and 3.13 on macOS and Linux. The native-window
-launcher needs Python 3.11 to 3.13. A Windows launcher is included but is not
-regularly tested.
+Evidica needs Python 3.11 or newer and is tested on macOS and Linux. The
+native-window launcher needs Python 3.11 to 3.13. A Windows launcher is
+included but is not regularly tested.
 
 ```bash
 git clone https://github.com/bioarchitectonic/evidica.git
 cd evidica
 python3 -m venv .venv
-./.venv/bin/python -m pip install -r requirements.txt
-PYTHONPATH=src ./.venv/bin/python -m evidica.cli serve
+./.venv/bin/python -m pip install -r requirements.txt   # the tested versions
+./.venv/bin/python -m pip install -e .
+./.venv/bin/evidica serve
 ```
 
 Evidica opens in your browser at `http://localhost:8000`. If port 8000 is in
 use, it picks the next free port.
+
+With `-e` the clone stays the place Evidica runs from, and your data is kept
+in `evidica_work/` inside it. A copy installed without `-e` keeps its data in
+`~/Evidica` instead.
 
 Without a terminal:
 
@@ -98,7 +103,7 @@ real `evidica_work/` is never touched.
 ```bash
 ./.venv/bin/python -m pip install -r requirements-dev.txt
 EVIDICA_WORK_DIR=/tmp/evidica_demo ./.venv/bin/python examples/evidence-chain-demo/make_mock_evidence_chain.py
-EVIDICA_WORK_DIR=/tmp/evidica_demo PYTHONPATH=src ./.venv/bin/python -m evidica.cli serve
+EVIDICA_WORK_DIR=/tmp/evidica_demo ./.venv/bin/evidica serve
 ```
 
 Open the **Synthesis** tab: the Evidence Chain rail shows four claims
@@ -124,15 +129,12 @@ Values entered in the app's Settings are stored in
 
 ### Command line
 
-The package is in `src/`. From a clone, put `PYTHONPATH=src` in front of these
-commands, as above; the launch scripts set it for you.
-
 ```bash
-python -m evidica.cli search "hand hygiene adherence" --stream s1
-python -m evidica.cli triage-sync
-python -m evidica.cli download --triage core
-python -m evidica.cli status
-python -m evidica.cli serve
+evidica search "hand hygiene adherence" --stream s1
+evidica triage-sync
+evidica download --triage core
+evidica status
+evidica serve
 ```
 
 ## Coverage boundaries
@@ -246,8 +248,8 @@ written for the record and are not the clinical manuscript itself.
 
 ## Roadmap
 
-- Packaging: `pyproject.toml`, `pip install evidica`, supported Python
-  versions, continuous integration.
+- Packaging: a release on PyPI (`pip install evidica`) and continuous
+  integration.
 - Split the two largest modules (`src/evidica/db.py`, `src/evidica/web/app.py`)
   and the single-file UI into reviewable units; docstrings for the public
   functions.

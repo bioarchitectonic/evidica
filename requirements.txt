@@ -1,7 +1,6 @@
 # Pinned to the versions Evidica was built and tested against. Loosen these only
 # if you know why.
 requests==2.34.2
-urllib3==1.26.20   # <2 keeps the harmless LibreSSL warning off macOS python 3.9
 fastapi==0.137.2
 uvicorn==0.49.0
 pdfplumber==0.11.10       # local PDF text + line coordinates (MIT)

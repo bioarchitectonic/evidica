@@ -1,0 +1,57 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "evidica"
+dynamic = ["version"]
+description = "Local literature-review workspace: search, screening, citations, and claim-level evidence records."
+readme = "README.md"
+requires-python = ">=3.11"
+# Evidica's own code is MIT. The wheel also carries four font families under
+# the SIL Open Font License 1.1 (see THIRD_PARTY.md).
+license = "MIT AND OFL-1.1"
+license-files = ["LICENSE", "THIRD_PARTY.md", "src/evidica/assets/fonts/OFL-*.txt"]
+authors = [{ name = "Jeong-Pyo Han" }]
+keywords = ["literature review", "evidence provenance", "citation management", "reproducibility"]
+classifiers = [
+    "Intended Audience :: Science/Research",
+    "Operating System :: MacOS",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Topic :: Scientific/Engineering",
+]
+# The lower bounds are the versions in requirements.txt, the tested set.
+dependencies = [
+    "requests>=2.34.2",
+    "fastapi>=0.137.2",
+    "uvicorn>=0.49.0",
+    "pdfplumber>=0.11.10",
+    "pypdfium2>=5.12.1",
+    "reportlab>=4,<6",
+]
+
+[project.optional-dependencies]
+# The native-window launcher (evidica_app.py) runs from a source checkout.
+app = ["pywebview>=5"]
+dev = ["pytest>=8", "httpx>=0.27", "build", "ruff"]
+
+[project.scripts]
+evidica = "evidica.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/bioarchitectonic/evidica"
+Repository = "https://github.com/bioarchitectonic/evidica"
+Issues = "https://github.com/bioarchitectonic/evidica/issues"
+Changelog = "https://github.com/bioarchitectonic/evidica/blob/main/CHANGELOG.md"
+
+[tool.hatch.version]
+path = "src/evidica/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/evidica"]

@@ -4,12 +4,12 @@ Evidica (the original code in this repository) is released under the MIT
 License; see LICENSE. It also builds on the following third-party components,
 which are **not** covered by Evidica's license and keep their own terms.
 
-## Python packages (installed at setup from requirements.txt)
+## Python packages (installed at setup; see requirements.txt and pyproject.toml)
 
 | Component | License |
 |-----------|---------|
 | requests | Apache-2.0 |
-| urllib3 | MIT |
+| urllib3 (via requests) | MIT |
 | FastAPI | MIT |
 | Starlette (via FastAPI) | BSD-3-Clause |
 | Pydantic (via FastAPI) | MIT |

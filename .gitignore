@@ -1,9 +1,10 @@
 # Evidica .gitignore (hygiene policy of 2026-09-09/10). Ignore rules do not remove
 # files already tracked and are not a content check: inspect what a commit stages.
 
-# environments and caches
+# environments, caches and build output
 .venv/
 venv/
+dist/
 __pycache__/
 *.pyc
 *.pyo
