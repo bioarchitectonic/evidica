@@ -52,7 +52,7 @@ jobs:
           python-version: "3.11"
       - run: python -m pip install build
       - run: python -m build
-      - name: The wheel holds the page, the methods list and the ten font files
+      - name: The wheel holds the page, the methods list, the fonts, the schema and the verifier
         run: |
           python - <<'PY'
           import glob, zipfile
@@ -60,6 +60,8 @@ jobs:
           assert "evidica/web/index.html" in names
           assert "evidica/stats_methods.json" in names
           assert sum(n.startswith("evidica/assets/fonts/") for n in names) == 10
+          assert "evidica/evidence_manifest.schema.json" in names
+          assert "evidica/assets/evidence_chain_verify.js" in names
           PY
       - name: The wheel installs and runs in a fresh environment
         run: |

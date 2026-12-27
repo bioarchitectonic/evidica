@@ -1,6 +1,9 @@
 """The Evidence Chain reports: the PDF and the Markdown file show one content."""
 import copy
 import json
+import re
+import shutil
+import subprocess
 from io import BytesIO
 from pathlib import Path
 
@@ -8,11 +11,24 @@ import pdfplumber
 import pytest
 
 from evidica import __version__
-from evidica.report import evidence_chain_markdown, evidence_chain_pdf, report_view
+from evidica.report import (evidence_chain_html, evidence_chain_markdown,
+                            evidence_chain_pdf, report_view)
 from test_evidence_chain import _attach, _ready_store
 
-FONT = (Path(__file__).parents[1] / "src" / "evidica" / "assets" / "fonts"
-        / "NotoSansKR-Regular.ttf")
+ASSETS = Path(__file__).parents[1] / "src" / "evidica" / "assets"
+FONT = ASSETS / "fonts" / "NotoSansKR-Regular.ttf"
+VERIFIER = ASSETS / "evidence_chain_verify.js"
+VECTORS = Path(__file__).parent / "fixtures" / "evidence_chain"
+NODE = shutil.which("node")
+# Runs the verifier file as it ships: the chain check on the vectors, the whole
+# check on records.
+IN_NODE = """
+const verifier = require(process.argv[1]);
+const input = JSON.parse(require("fs").readFileSync(process.argv[2], "utf8"));
+process.stdout.write(JSON.stringify({
+  vectors: input.vectors.map((vector) => verifier.chainErrors(vector.events)),
+  records: input.records.map((record) => verifier.verifyRecord(record))}));
+"""
 
 
 @pytest.fixture(scope="module")
@@ -104,3 +120,93 @@ def test_a_source_with_a_very_long_author_list_does_not_stop_the_export(data):
 
 def test_the_pdf_is_still_written_without_the_bundled_fonts(data):
     assert evidence_chain_pdf(data, None).startswith(b"%PDF")
+
+
+def _record_of(page):
+    return json.loads(re.search(r'<script type="application/json" id="record">(.*?)</script>',
+                                page, re.S).group(1))
+
+
+def test_the_page_shows_the_same_parts_and_carries_the_record(data):
+    page = evidence_chain_html(data)
+    order = [page.index(part) for part in (
+        "<h1>Chain draft</h1>", data["audit"]["head_hash"], "evidica verify ",
+        'id="verdict"', "<h2>Claims and evidence</h2>", '<details class="claim reviewed" open>',
+        "한글 주장 문장은 근거와 연결된다", "The exact source sentence supports the selected claim.",
+        "<h2>Sources</h2>", "<h2>Decision history</h2>", 'id="record"')]
+    assert order == sorted(order)
+    assert _record_of(page) == data
+    # The verifier in the page is the file the tests run, to the byte.
+    assert VERIFIER.read_text(encoding="utf-8") in page
+
+
+def test_the_page_needs_nothing_from_outside_and_treats_the_record_as_text(data):
+    hostile = copy.deepcopy(data)
+    attack = '</script><script>alert(1)</script><img src=x onerror=alert(2)> & \u2028'
+    hostile["groups"][0]["label"] = attack
+    hostile["groups"][0]["evidence"][0]["note"] = attack
+    page = evidence_chain_html(hostile)
+    assert page.count("<script") == 3 and "<img" not in page and "<script>alert" not in page
+    assert _record_of(page) == hostile
+    block = re.search(r'id="record">(.*?)</script>', page, re.S).group(1)
+    assert "<" not in block and "\u2028" not in block
+    # Outside the record, the page of an ordinary export names no other file and no address.
+    plain = evidence_chain_html(data)
+    rest = plain.replace(re.search(r'id="record">(.*?)</script>', plain, re.S).group(1), "")
+    assert "default-src 'none'" in rest
+    assert not any(word in rest for word in ("src=", "href=", "@import", "url(", "http:", "https:"))
+
+
+@pytest.mark.skipif(NODE is None, reason="Node is not installed")
+def test_the_javascript_verifier_passes_the_vectors_and_checks_the_page_record(data, tmp_path):
+    vectors = [json.loads(path.read_text(encoding="utf-8"))
+               for path in sorted(VECTORS.glob("*.json"))]
+    def forged(change):
+        record = copy.deepcopy(data)
+        change(record)
+        return record
+
+    def other_text(record):
+        record["groups"][0]["claim"]["claim_text"] += " And more."
+
+    def left_out(record):
+        record["groups"].clear()
+
+    def archived(record):
+        record["groups"][0]["archived_at"] = 1.0
+
+    def no_evidence(record):
+        record["groups"][0]["evidence"] = []
+
+    def listed_twice(record):
+        record["groups"][0]["evidence"].append(copy.deepcopy(record["groups"][0]["evidence"][0]))
+
+    def review_dropped(record):
+        del record["events"][-1]
+        record["audit"].update(event_count=2, head_hash=record["events"][-1]["event_hash"])
+
+    given = tmp_path / "input.json"
+    given.write_text(json.dumps({"vectors": vectors, "records": [
+        _record_of(evidence_chain_html(data)),
+        *map(forged, (other_text, left_out, archived, no_evidence, listed_twice,
+                      review_dropped))]},
+        ensure_ascii=False), encoding="utf-8")
+    done = subprocess.run([NODE, "-e", IN_NODE, str(VERIFIER), str(given)],
+                          capture_output=True, text=True, encoding="utf-8")
+    assert done.returncode == 0, done.stderr
+    result = json.loads(done.stdout)
+    assert len(vectors) == 3
+    for vector, got in zip(vectors, result["vectors"]):
+        expected = vector["expected"]
+        if expected["valid"]:
+            assert got == {"errors": [], "head": expected["head_hash"]}
+        else:
+            assert got["errors"] == expected["errors"]
+    sound, *forged = result["records"]
+    assert sound["verified"] is True and sound["head"] == data["audit"]["head_hash"]
+    assert [check["check"] for check in sound["checks"]] == [
+        "chain", "audit", "claims", "evidence", "reviews"]
+    # The page fails what `evidica verify` fails, but for the review basis it cannot recompute.
+    assert [[check["check"] for check in record["checks"] if not check["ok"]]
+            for record in forged] == [["claims"], ["claims"], ["claims"], ["evidence"],
+                                      ["evidence"], ["reviews"]]

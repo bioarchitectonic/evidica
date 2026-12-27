@@ -1,12 +1,15 @@
-"""The Evidence Chain reports: one content, written as a PDF and as Markdown.
+"""The Evidence Chain reports: one content, written as a PDF, as Markdown and as
+a web page.
 
-Both are drawn from `report_view(data)`, so the two reports cannot say different
+All three are drawn from `report_view(data)`, so they cannot say different
 things: a summary of the export, the claims with their evidence, the sources,
 and the decision history with times and hash prefixes.
 """
 from __future__ import annotations
 
+import html
 import io
+import json
 from datetime import datetime, timezone
 from pathlib import Path
 from xml.sax.saxutils import escape
@@ -148,6 +151,171 @@ def evidence_chain_markdown(data: dict) -> str:
               for row in view["history"]]
     lines += ["", CLOSING]
     return "\n".join(lines).rstrip() + "\n"
+
+
+PAGE_STYLE = """
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:860px;padding:32px 24px 48px;color:#1f2933;background:#fff;
+  font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans KR","Apple SD Gothic Neo",sans-serif}
+h1,h2,h3,p,blockquote,ul{margin:0}
+code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em}
+.kicker,.kv span,h2,th,.role,.state,.note span{font-size:11px;letter-spacing:.07em;text-transform:uppercase}
+.kicker,.kv span,th,.meta,.place,.note span,.dim,.closing{color:#59636e}
+h1{font-size:25px;line-height:1.25;margin-top:4px}
+.summary{display:grid;grid-template-columns:1fr 1fr;margin:20px 0 6px;border-top:2px solid #1f2933;
+  border-bottom:1px solid #1f2933}
+.kv{padding:9px 0;border-bottom:1px solid #d9ded8}
+.kv.wide{grid-column:1 / -1}
+.kv span{display:block}
+.kv i{font-style:normal;color:#59636e}
+.kv code{word-break:break-all}
+#checks{list-style:none;padding:0;font-size:13px}
+#checks .problem{padding-left:3.2em;color:#a34843}
+.ok{color:#4f7d5d}.fail{color:#a34843;font-weight:600}.wait{color:#9c7a3c}
+h2{border-bottom:2px solid #1f2933;padding-bottom:4px;margin:30px 0 12px}
+.claim{border-left:3px solid #808a92;padding:0 0 2px 15px;margin-bottom:22px}
+.claim.reviewed{border-left-color:#4f7d5d}.claim.needs_review{border-left-color:#9c7a3c}
+.claim summary{display:flex;gap:10px;align-items:baseline;cursor:pointer;list-style:none}
+.claim summary::-webkit-details-marker{display:none}
+.claim summary h3{flex:1;font-size:17px}
+.number{color:#59636e}
+.state{font-weight:600;color:#59636e}
+.claim.reviewed .state{color:#4f7d5d}.claim.needs_review .state{color:#9c7a3c}
+.meta,.place{font-size:12.5px}
+.text{font-size:16.5px;margin:6px 0 10px}
+.evidence{display:grid;grid-template-columns:150px 1fr;column-gap:14px;border-top:1px solid #d9ded8;
+  padding:9px 0}
+.role{font-weight:600;color:#375a6b;padding-top:3px}
+.role.contrast{color:#a34843}.role.limit{color:#9c7a3c}.role.unclassified{color:#808a92}
+blockquote{margin:5px 0;font-size:14px}
+.note{font-size:13.5px}.note span{margin-right:8px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-weight:600;border-bottom:1px solid #1f2933}
+td,th{padding:6px 10px 6px 0;vertical-align:top}
+td{border-bottom:1px solid #d9ded8}
+.closing{margin-top:22px;font-size:12.5px}
+@media (max-width:640px){.summary,.evidence{grid-template-columns:1fr}}
+@media print{.claim summary{cursor:auto}}
+"""
+# Runs the check when the page opens. What it shows comes from the check alone
+# and is written as text.
+PAGE_START = """
+(function () {
+  var verdict = document.getElementById("verdict"), list = document.getElementById("checks");
+  function line(text, name) {
+    var item = document.createElement("li");
+    item.textContent = text;
+    item.className = name;
+    list.appendChild(item);
+  }
+  try {
+    var result = verifyRecord(JSON.parse(document.getElementById("record").textContent));
+    verdict.textContent = result.verified ? "Verified" : "NOT verified";
+    verdict.className = result.verified ? "ok" : "fail";
+    result.checks.forEach(function (check) {
+      line((check.ok ? "ok" : "FAIL") + "  " + check.check + ": " + check.summary, check.ok ? "ok" : "fail");
+      check.problems.forEach(function (problem) { line(problem, "problem"); });
+    });
+  } catch (error) {
+    verdict.textContent = "NOT verified: the record in this page could not be read";
+    verdict.className = "fail";
+  }
+})();
+"""
+ROLE_CLASS = {"Contrasting evidence": "contrast", "Limitation": "limit",
+              "Unclassified": "unclassified"}
+
+
+def evidence_chain_html(data: dict) -> str:
+    """One page with no outside file and no network request. It carries the
+    record as JSON and checks that copy when it is opened."""
+    view = report_view(data)
+
+    def esc(value) -> str:
+        return html.escape(str(value))
+
+    state = "Complete" if view["complete"] else "Incomplete"
+    parts = [f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Evidence Chain: {esc(view["title"])}</title>
+<style>{PAGE_STYLE}</style>
+</head>
+<body>
+<header>
+<p class="kicker">Evidence Chain · audit export</p>
+<h1>{esc(view["title"])}</h1>
+</header>
+<section class="summary">
+<div class="kv"><span>Exported</span><b>{esc(view["exported"])}</b></div>
+<div class="kv"><span>Completeness</span><b class="{'ok' if view["complete"] else 'wait'}">{state}</b> <i>{esc(view["reviewed"])}</i></div>
+<div class="kv"><span>Decision history</span><b>{esc(view["events"])}</b> <i>{esc(view["chain"])}</i></div>
+<div class="kv"><span>Written by</span><b>{esc(view["writer"])}</b></div>
+<div class="kv wide"><span>Head hash</span><code>{esc(view["head"] or "no events")}</code></div>
+<div class="kv wide"><span>Check this export</span><code>{esc(VERIFY)}</code></div>
+<div class="kv wide" role="status"><span>Checked by this page, on the copy of the record it carries</span>
+<b id="verdict" class="wait">Not checked: this page needs JavaScript to check its record</b>
+<ul id="checks"></ul>
+<p class="meta">A page can be changed together with its own check. To check the export, run the command above, and compare the head hash with one recorded somewhere else.</p></div>
+</section>
+<h2>Claims and evidence</h2>"""]
+    for claim in view["claims"]:
+        parts.append(
+            f'<details class="claim {esc(claim["status"])}" open>'
+            f'<summary><span class="mono number">{esc(claim["number"])}</span>'
+            f'<h3>{esc(claim["label"])}</h3>'
+            f'<span class="state">{esc(STATUS.get(claim["status"], claim["status"]))}</span></summary>'
+            f'<p class="meta">Claim version {esc(claim["version"])} · {esc(claim["review"])}</p>'
+            f'<p class="text">{esc(claim["text"])}</p>')
+        for item in claim["evidence"]:
+            parts.append(
+                f'<div class="evidence"><div class="role {ROLE_CLASS.get(item["role"], "")}">'
+                f'{esc(item["role"])}</div><div>'
+                f'<p><b>{esc(item["source"])}</b> {esc(item["cite"])}</p>'
+                f'<p class="place">{esc(item["place"])}</p>'
+                f'<blockquote>{esc(item["quote"])}</blockquote>'
+                f'<p class="note"><span>Note</span>{esc(item["note"] or "none")}</p></div></div>')
+        parts.append("</details>")
+    parts.append('<h2>Sources</h2>'
+                 '<table><thead><tr><th scope="col"></th><th scope="col">Source</th>'
+                 '<th scope="col">Identifiers</th><th scope="col">File hash</th>'
+                 '<th scope="col">At export</th><th scope="col">Used in</th></tr></thead><tbody>')
+    parts += [f'<tr><td class="mono">{esc(source["number"])}</td>'
+              f'<td>{esc(source["cite"])} <span class="dim">{esc(source["journal"])}</span></td>'
+              f'<td class="mono">{"<br>".join(esc(entry) for entry in source["identifiers"])}</td>'
+              f'<td class="mono">{esc(source["hash"])}</td><td>{esc(source["status"])}</td>'
+              f'<td class="mono">{esc(", ".join(source["claims"]))}</td></tr>'
+              for source in view["sources"]]
+    parts.append('</tbody></table>'
+                 '<h2>Decision history</h2>'
+                 '<table><thead><tr>'
+                 '<th scope="col">Time (UTC)</th><th scope="col">Decision</th><th scope="col">Claim</th>'
+                 '<th scope="col">By</th><th scope="col">Hash</th></tr></thead><tbody>')
+    parts += [f'<tr><td class="mono">{esc(row["time"])}</td>'
+              f'<td>{esc(row["decision"])} <span class="dim">{esc(row["detail"])}</span></td>'
+              f'<td class="mono">{esc(row["claim"])}</td>'
+              f'<td>{esc(row["actor"])} <span class="dim">{esc(row["role"])}</span></td>'
+              f'<td class="mono">{esc(row["hash"])}</td></tr>' for row in view["history"]]
+    # The record, for the check. A "<" is written as an escape, so no text of
+    # the record can end the block it sits in.
+    record = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
+    for char in "<>&\u2028\u2029":
+        record = record.replace(char, f"\\u{ord(char):04x}")
+    verifier = (Path(__file__).parent / "assets" / "evidence_chain_verify.js").read_text(
+        encoding="utf-8")
+    parts.append(f"""</tbody></table>
+<p class="closing">{esc(CLOSING)}</p>
+<script type="application/json" id="record">{record}</script>
+<script>
+{verifier}</script>
+<script>{PAGE_START}</script>
+</body>
+</html>
+""")
+    return "\n".join(parts)
 
 
 INK, MUTED, LINE = "#1f2933", "#59636e", "#d9ded8"

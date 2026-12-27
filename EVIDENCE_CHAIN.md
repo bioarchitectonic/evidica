@@ -130,6 +130,7 @@ contains:
 - `evidence-chain.json`
 - `evidence-chain.md`
 - `evidence-chain.pdf`
+- `evidence-chain.html` (from 1.2.6)
 - `manifest.sha256`
 
 From 1.2.6, `evidence-chain.json` also carries:
@@ -154,6 +155,15 @@ with their evidence, the sources, and the decision history with times and hash
 prefixes. The PDF is set in bundled Inter, IBM Plex Mono and Noto Sans KR, all
 under SIL OFL 1.1. A character the Latin font lacks, Korean for one, is set in
 Noto Sans KR.
+
+`evidence-chain.html` is the same report as one web page. It opens from the
+file with no network request and no other file, and its claims fold. The page
+carries the record as JSON and checks that copy when it is opened: the event
+chain, the audit block, and the claims, the evidence and the reviews against
+what the chain holds. The check is the file
+`src/evidica/assets/evidence_chain_verify.js`, which the tests run with Node on
+the test vectors. A page can be changed together with its own check, so the
+page says what it checked and points to `evidica verify` for the export.
 
 Exports include claims, statuses, exact quotes, roles, notes, actor labels,
 pages/citations, compact search/dedup provenance, and event history. They

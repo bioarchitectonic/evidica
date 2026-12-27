@@ -14,7 +14,7 @@ from typing import Any
 from . import __version__
 from .manuscript import (ManuscriptStore, RevisionConflict, append_evidence_event,
                          body_sha256, canonical_json, inline_citation)
-from .report import evidence_chain_markdown, evidence_chain_pdf
+from .report import evidence_chain_html, evidence_chain_markdown, evidence_chain_pdf
 from .stages.cite import cite
 
 EXPORT_FORMAT = "evidica-evidence-chain-v1"
@@ -931,6 +931,7 @@ def evidence_chain_zip(data: dict, font_path: str | Path | None = None) -> bytes
         EXPORT_JSON: (json.dumps(data, ensure_ascii=False, indent=2) + "\n").encode("utf-8"),
         "evidence-chain.md": evidence_chain_markdown(data).encode("utf-8"),
         "evidence-chain.pdf": evidence_chain_pdf(data, font_path),
+        "evidence-chain.html": evidence_chain_html(data).encode("utf-8"),
     }
     manifest = "".join(
         f"{hashlib.sha256(payload).hexdigest()}  {name}\n"

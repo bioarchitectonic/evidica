@@ -177,8 +177,8 @@ anchored, it has at least one current source snapshot, and every evidence link
 has a classified role. The append-only event ledger is SHA-256 hash-linked and
 **tamper-evident**, not an authentication or tamper-proof security system.
 
-**Export audit** produces a ZIP with JSON, Markdown, a Korean-capable PDF, and
-a SHA-256 manifest. Provider raw payloads and source PDFs are intentionally
+**Export audit** produces a ZIP with JSON, Markdown, a Korean-capable PDF, a
+web page that checks its own copy of the record, and a SHA-256 manifest. Provider raw payloads and source PDFs are intentionally
 excluded. See [`EVIDENCE_CHAIN.md`](EVIDENCE_CHAIN.md) for the schema, API,
 and audit contract.
 

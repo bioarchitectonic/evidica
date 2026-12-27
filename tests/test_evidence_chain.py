@@ -366,7 +366,7 @@ def test_export_zip_has_json_markdown_pdf_and_valid_manifest(tmp_path):
     with zipfile.ZipFile(BytesIO(payload)) as archive:
         assert set(archive.namelist()) == {
             "evidence-chain.json", "evidence-chain.md", "evidence-chain.pdf",
-            "manifest.sha256"}
+            "evidence-chain.html", "manifest.sha256"}
         pdf_bytes = archive.read("evidence-chain.pdf")
         assert pdf_bytes.startswith(b"%PDF")
         with pdfplumber.open(BytesIO(pdf_bytes)) as document:
