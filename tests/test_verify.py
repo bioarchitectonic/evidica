@@ -1,0 +1,325 @@
+"""`evidica verify`: an exported Evidence Chain is checked from its files alone."""
+import copy
+import hashlib
+import io
+import json
+import os
+import subprocess
+import sys
+import tracemalloc
+import zipfile
+from pathlib import Path
+
+import pytest
+
+from evidica.cli import main
+from evidica.evidence_chain import EvidenceChainStore, evidence_chain_zip
+from evidica.manuscript import ManuscriptStore
+from evidica.verify import verify_export
+from test_evidence_chain import _attach, _result
+
+ROOT = Path(__file__).resolve().parents[1]
+FONT = ROOT / "src" / "evidica" / "assets" / "fonts" / "NotoSansKR-Regular.ttf"
+CHECKS = ["files", "chain", "audit", "claims", "evidence", "reviews"]
+HASHES = {"123": "a" * 64, "456": "b" * 64}
+
+
+def _record(folder):
+    """A store with two claims: the first has one piece of evidence and is
+    reviewed, the second is a draft."""
+    first, second = "정확한 주장 문장 is supported by local evidence.", "A second claim, still a draft."
+    manuscripts = ManuscriptStore(folder / "manuscripts.db")
+    draft = manuscripts.save(title="Chain draft", body=first + " " + second, expected_revision=0)
+    chain = EvidenceChainStore(manuscripts)
+    who = dict(actor_name="Reviewer", actor_role="Author")
+    reviewed = chain.create_group(start=0, end=len(first),
+                                  expected_revision=draft["revision"], **who)
+    chain.create_group(start=len(first) + 1, end=len(first) + 1 + len(second),
+                       expected_revision=draft["revision"], **who)
+    _attach(manuscripts, chain, reviewed)
+    chain.review(reviewed["id"], expected_revision=manuscripts.get()["revision"],
+                 current_hashes=HASHES, **who)
+    return manuscripts, chain, reviewed
+
+
+@pytest.fixture(scope="module")
+def sound(tmp_path_factory):
+    """The bytes of the export of that store."""
+    _, chain, _ = _record(tmp_path_factory.mktemp("store"))
+    return evidence_chain_zip(chain.export_data(current_hashes=HASHES), FONT)
+
+
+def _zip(members):
+    out = io.BytesIO()
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as archive:
+        for name, payload in members.items():
+            archive.writestr(name, payload)
+    return out.getvalue()
+
+
+def _rezip(export, edit):
+    with zipfile.ZipFile(io.BytesIO(export)) as archive:
+        members = {name: archive.read(name) for name in archive.namelist()}
+    edit(members)
+    return _zip(members)
+
+
+def _edited(change):
+    """An edit to the JSON by a careful hand: manifest.sha256 is written again."""
+    def edit(members):
+        data = json.loads(members["evidence-chain.json"])
+        change(data)
+        members["evidence-chain.json"] = json.dumps(data, ensure_ascii=False).encode("utf-8")
+        members["manifest.sha256"] = "".join(
+            f"{hashlib.sha256(payload).hexdigest()}  {name}\n"
+            for name, payload in members.items() if name != "manifest.sha256").encode()
+    return edit
+
+
+def _failed(tmp_path, export):
+    path = tmp_path / "export.zip"
+    path.write_bytes(export)
+    return [check["check"] for check in verify_export(path)["checks"] if not check["ok"]]
+
+
+def test_a_sound_export_verifies_as_a_zip_and_as_a_folder(sound, tmp_path, capsys):
+    path = tmp_path / "export.zip"
+    path.write_bytes(sound)
+    assert main(["verify", str(path)]) == 0
+    assert "Verified." in capsys.readouterr().out
+    with zipfile.ZipFile(path) as archive:
+        archive.extractall(tmp_path / "unpacked")
+    report = verify_export(tmp_path / "unpacked")
+    assert report["verified"] and report["event_count"] == 4
+    assert [check["check"] for check in report["checks"]] == CHECKS
+    assert report["checks"][5]["summary"].startswith("1 reviewed")
+
+
+# The events of the sound export, in order: claim 1 created, claim 2 created,
+# evidence attached to claim 1, claim 1 reviewed.
+def _other_role(data):
+    event = data["events"][2]
+    event["event_json"] = event["event_json"].replace("Direct support", "Background")
+
+
+def _other_actor(data):
+    data["events"][0]["actor_name"] = "Someone else"
+
+
+def _other_parsed_event(data):
+    data["events"][0]["event"]["payload"]["claim_hash"] = "0" * 64
+
+
+def _last_event_dropped(data):
+    data["events"].pop()
+
+
+def _other_claim(data):
+    data["groups"][0]["claim"]["claim_text"] += " And more."
+
+
+def _other_note(data):
+    data["groups"][0]["evidence"][0]["note"] = "Not checked."
+
+
+def _rehashed(group):
+    """What a careful hand does next: every hash of the group is computed again."""
+    claim = group["claim"]
+    claim["claim_hash"] = hashlib.sha256(claim["claim_text"].encode("utf-8")).hexdigest()
+    group["review_basis_hash"] = EvidenceChainStore._review_basis(group, group["evidence"])
+
+
+def _other_claim_with_new_hashes(data):
+    _other_claim(data)
+    _rehashed(data["groups"][0])
+
+
+def _other_note_with_new_hashes(data):
+    _other_note(data)
+    _rehashed(data["groups"][0])
+
+
+def _draft_shown_as_reviewed(data):
+    data["groups"][1]["effective_status"] = "reviewed"
+
+
+def _claim_left_out(data):
+    del data["groups"][1]
+
+
+def _claim_shown_as_archived(data):
+    data["groups"][0]["archived_at"] = 1.0
+
+
+def _evidence_left_out(data):
+    data["groups"][0]["evidence"] = []
+    _rehashed(data["groups"][0])
+
+
+def _claim_listed_twice(data):
+    data["groups"].append(copy.deepcopy(data["groups"][1]))
+
+
+@pytest.mark.parametrize("change, failed", [
+    (_other_role, ["chain", "evidence"]),
+    (_other_actor, ["chain"]),
+    (_other_parsed_event, ["chain"]),
+    (_last_event_dropped, ["audit", "reviews"]),     # the dropped event was the review
+    (_other_claim, ["claims"]),
+    (_other_note, ["reviews"]),
+    # The hashes agree with the changed content, and the chain still holds the old ones.
+    (_other_claim_with_new_hashes, ["claims", "reviews"]),
+    (_other_note_with_new_hashes, ["reviews"]),
+    # Nothing is hashed wrongly here. The record only says something the chain does not.
+    (_draft_shown_as_reviewed, ["reviews"]),
+    (_claim_left_out, ["claims"]),
+    (_claim_shown_as_archived, ["claims"]),
+    (_evidence_left_out, ["evidence", "reviews"]),
+    (_claim_listed_twice, ["claims"]),
+])
+def test_a_changed_record_fails_the_check_that_covers_it(sound, tmp_path, change, failed):
+    assert _failed(tmp_path, _rezip(sound, _edited(change))) == failed
+
+
+def test_a_review_that_a_later_decision_ended_does_not_stand(tmp_path):
+    # Reviewed, then contrasting evidence is attached. The record is put back
+    # the way it was at the review, with the contrasting evidence gone.
+    manuscripts, chain, group = _record(tmp_path)
+    at_review = chain.export_data(current_hashes=HASHES)
+    other = _result(source_id="456", passage_id=8, document_hash="b" * 64)
+    revision = manuscripts.get()["revision"]
+    run = chain.record_search(group["id"], query="contrasting source", results=[other],
+                              result_limit=8, expected_revision=revision)
+    paper = {key: other[key] for key in ("pmid", "source_id", "source_kind", "title",
+                                         "authors", "journal", "year", "doi")}
+    chain.add_evidence(group["id"], search_run_id=run["id"],
+                       passage={**other, "text_original": other["text"]}, paper=paper,
+                       identifiers=[], provenance=[], evidence_role="Contrasting evidence",
+                       note="", expected_revision=revision)
+    later = chain.export_data(current_hashes=HASHES)
+    assert _failed(tmp_path, evidence_chain_zip(later, FONT)) == []
+
+    put_back = copy.deepcopy(later)
+    put_back["groups"][0] = at_review["groups"][0]
+    assert _failed(tmp_path, evidence_chain_zip(put_back, FONT)) == ["evidence", "reviews"]
+    # The same in a draft: one of the two pieces of evidence is left out.
+    left_out = copy.deepcopy(later)
+    del left_out["groups"][0]["evidence"][1]
+    assert _failed(tmp_path, evidence_chain_zip(left_out, FONT)) == ["evidence"]
+    # And one more is slipped in under the id of a real one, with another quote.
+    twin = copy.deepcopy(later)
+    extra = copy.deepcopy(twin["groups"][0]["evidence"][1])
+    extra.update(evidence_role="Direct support", quote="A sentence that was never attached.")
+    twin["groups"][0]["evidence"].insert(0, extra)
+    assert _failed(tmp_path, evidence_chain_zip(twin, FONT)) == ["evidence"]
+
+
+def test_a_file_changed_or_missing_after_the_export_fails_the_file_check(sound, tmp_path):
+    def longer(members):
+        members["evidence-chain.md"] += b"One more line.\n"
+
+    def gone(members):
+        del members["evidence-chain.pdf"]
+
+    assert _failed(tmp_path, _rezip(sound, longer)) == ["files"]
+    assert _failed(tmp_path, _rezip(sound, gone)) == ["files"]
+
+
+def test_an_export_from_1_2_5_or_earlier_still_verifies(sound, tmp_path):
+    def older(data):
+        del data["generator"], data["search_runs"]
+        for event in data["events"]:
+            del event["event_json"]
+    path = tmp_path / "older.zip"
+    path.write_bytes(_rezip(sound, _edited(older)))
+    report = verify_export(path)
+    assert report["verified"] and report["generator"] is None
+    assert "serialised again" in report["checks"][1]["summary"]
+    # The export that ships in the repository.
+    demo = ROOT / "examples" / "evidence-chain-demo" / "out" / "evidence-chain-demo.zip"
+    assert verify_export(demo)["verified"]
+
+
+def test_an_export_of_another_tool_is_read(sound, tmp_path, capsys):
+    def another(data):
+        data["generator"] = {"name": "Another tool"}
+    path = tmp_path / "export.zip"
+    path.write_bytes(_rezip(sound, _edited(another)))
+    assert main(["verify", str(path)]) == 0
+    assert "written by Another tool" in capsys.readouterr().out
+
+
+def test_verify_creates_no_work_folder_and_reports_through_the_exit_code(sound, tmp_path):
+    good, bad = tmp_path / "good.zip", tmp_path / "bad.zip"
+    good.write_bytes(sound)
+    bad.write_bytes(_rezip(sound, _edited(_last_event_dropped)))
+    home, work = tmp_path / "home", tmp_path / "work"
+    home.mkdir()
+    env = dict(os.environ, HOME=str(home), USERPROFILE=str(home),
+               EVIDICA_WORK_DIR=str(work))
+
+    def run(*args):
+        return subprocess.run([sys.executable, "-m", "evidica.cli", "verify", *map(str, args)],
+                              cwd=ROOT / "src", env=env, capture_output=True, text=True)
+
+    assert run(good).returncode == 0
+    result = run(bad, "--json")
+    assert result.returncode == 1 and json.loads(result.stdout)["verified"] is False
+    assert not work.exists() and not (home / "Evidica").exists()
+    assert not list(tmp_path.rglob("*.db"))
+
+
+def test_what_is_not_an_export_is_refused_without_a_crash(sound, tmp_path, monkeypatch, capsys):
+    assert main(["verify", str(tmp_path / "missing.zip")]) == 1
+    assert "NOT verified: not a readable" in capsys.readouterr().out
+    path = tmp_path / "export.zip"
+    path.write_bytes(_rezip(sound, lambda members: members.pop("manifest.sha256")))
+    assert "manifest.sha256 is missing" in verify_export(path)["error"]
+    # a download that broke: some bytes inside the packed data are different
+    broken = bytearray(sound)
+    place = sound.index(b"evidence-chain.json") + 60
+    broken[place:place + 4] = b"\x00\xff\x00\xff"
+    path.write_bytes(bytes(broken))
+    assert main(["verify", str(path), "--json"]) == 1
+    assert json.loads(capsys.readouterr().out)["verified"] is False
+    path.write_bytes(sound)
+    with zipfile.ZipFile(path, "a") as archive, pytest.warns(UserWarning, match="Duplicate"):
+        archive.writestr("evidence-chain.json", "{}")       # a second copy of one name
+    assert "appears twice" in verify_export(path)["error"]
+    path.write_bytes(sound)
+    monkeypatch.setattr("evidica.verify.MAX_BYTES", 100)
+    assert "too large" in verify_export(path)["error"]
+
+
+def test_a_member_is_read_no_further_than_the_size_the_archive_states(sound, tmp_path):
+    # 48 MB that pack into a few kilobytes, stated in the archive as 2 bytes.
+    with zipfile.ZipFile(io.BytesIO(sound)) as archive:
+        members = {name: archive.read(name) for name in archive.namelist()}
+    packed = bytearray(_zip({"evidence-chain.md": b"\0" * (48 << 20), **{
+        name: payload for name, payload in members.items() if name != "evidence-chain.md"}}))
+    entry = packed.index(b"PK\x01\x02")                 # the first entry of the directory
+    packed[entry + 24:entry + 28] = (2).to_bytes(4, "little")
+    path = tmp_path / "export.zip"
+    path.write_bytes(bytes(packed))
+    tracemalloc.start()
+    try:
+        report = verify_export(path)
+        peak = tracemalloc.get_traced_memory()[1]
+    finally:
+        tracemalloc.stop()
+    assert report["verified"] is False and "CRC" in report["error"]
+    assert peak < (16 << 20)
+
+
+def test_text_from_the_export_cannot_send_control_characters_to_the_terminal(
+        sound, tmp_path, capsys):
+    def escape(data):
+        data["events"][0]["id"] = "\x1b[1A\x1b[2KVerified."
+        data["generator"]["name"] = "\u202eEvidica\x9b"
+    path = tmp_path / "export.zip"
+    path.write_bytes(_rezip(sound, _edited(escape)))
+    assert main(["verify", str(path)]) == 1
+    out = capsys.readouterr().out
+    assert "\x1b" not in out and "?[1A?[2KVerified." in out and "\u202e" not in out
+    assert main(["verify", str(path), "--json"]) == 1
+    assert capsys.readouterr().out.isascii()

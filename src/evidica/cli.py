@@ -6,6 +6,7 @@
     python -m evidica.cli download --triage core --limit 20
     python -m evidica.cli status
     python -m evidica.cli serve            # launches the web dashboard
+    python -m evidica.cli verify evidence-chain.zip    # checks an exported Evidence Chain
 """
 import argparse
 import json
@@ -59,7 +60,19 @@ def main(argv=None):
     sv.add_argument("--reload", action="store_true",
                     help="auto-restart the server on code changes (development)")
 
+    vf = sub.add_parser("verify",
+                        help="check an exported Evidence Chain; needs no database")
+    vf.add_argument("export", help="the export zip, or the folder it was unpacked to")
+    vf.add_argument("--json", action="store_true", help="print the result as JSON")
+
     args = ap.parse_args(argv)
+    if args.cmd == "verify":
+        # Before Pipeline(): this command must not create a database or a work folder.
+        from .verify import report_text, verify_export
+        report = verify_export(args.export)
+        # As ASCII, so that no text of an export reaches the terminal raw.
+        print(json.dumps(report, indent=2) if args.json else report_text(report))
+        return 0 if report["verified"] else 1
     pipe = Pipeline()
 
     if args.cmd == "init":
@@ -126,4 +139,4 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

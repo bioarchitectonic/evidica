@@ -400,6 +400,25 @@ def test_export_names_its_generator_and_carries_searches_and_hashed_event_text(t
         previous = event["event_hash"]
     assert previous == data["audit"]["head_hash"] and len(data["events"]) == 2
 
+def test_export_reads_its_groups_and_events_in_step(tmp_path):
+    # An event written while an export is being read: the export has to show
+    # the groups and the events of one moment.
+    manuscripts, chain, group = _ready_store(tmp_path)
+    read_groups = chain.list_groups
+
+    def a_write_arrives_first(**kwargs):
+        chain.list_groups = read_groups
+        chain.update_group(group["id"], expected_revision=manuscripts.get()["revision"],
+                           label="Written during the export", actor_name="Reviewer")
+        return read_groups(**kwargs)
+
+    chain.list_groups = a_write_arrives_first
+    data = chain.export_data(current_hashes={})
+    assert data["groups"][0]["label"] == "Written during the export"
+    assert [event["event_type"] for event in data["events"]] == [
+        "group_created", "group_updated"]
+    assert data["audit"]["event_count"] == 2
+
 
 def test_manuscript_v1_to_v2_migration_is_backed_up_and_preserves_draft(tmp_path):
     path = tmp_path / "legacy-manuscripts.db"

@@ -153,6 +153,59 @@ search/dedup provenance, and event history. They exclude provider raw payloads,
 source PDFs, page images, API credentials, and secrets. Draft or warning-state
 exports are allowed but marked `verification_status: incomplete`.
 
+## Verifying an export
+
+`evidica verify <export>` checks an export from its files alone. It takes the
+ZIP, or the folder the ZIP was unpacked to. It opens no database and creates no
+work folder, so it also runs on a computer that has never held the project.
+
+```bash
+evidica verify evidence-chain_20261227_1530.zip
+```
+
+It makes six checks:
+
+1. `files`: each file listed in `manifest.sha256` has the SHA-256 listed there.
+2. `chain`: each event hash is recomputed from the previous hash and the
+   event's `event_json`, and the fields shown next to an event are the ones
+   that were hashed. An export from 1.2.5 or earlier has no `event_json`. Its
+   events are serialised again from their parsed form, and the output says so.
+3. `audit`: the last hash and the number of events are `audit.head_hash` and
+   `audit.event_count`.
+4. `claims`: every claim the chain created is in the export, and no other.
+   Each `claim.claim_hash` is the SHA-256 of its `claim.claim_text` and is the
+   hash that the claim's last `group_created` or `group_reanchored` event
+   holds. A claim is archived in the export when the chain says so.
+5. `evidence`: the evidence items of each claim, and their roles, are the ones
+   the chain holds: every `evidence_added`, less every `evidence_removed`, with
+   the role of the last event that set it.
+6. `reviews`: for each claim shown as reviewed, the `review_basis_hash` is
+   recomputed from the claim hash, the citation text and the evidence links,
+   and a review with that hash still stands in the chain. A review stands
+   until the next decision on its claim other than a new label.
+
+The exit code is 0 when every check holds and 1 otherwise. `--json` prints the
+result for another program. A file that is not an export, a damaged archive
+included, gives `NOT verified` and exit code 1.
+
+What a passing result means:
+
+- The export agrees with itself: its files, its event chain, its claims, its
+  evidence and its reviews fit together.
+- The hashes are not keyed, so someone who changes an export can compute them
+  again. To know that the record is the one you made, compare the head hash
+  that `verify` prints with one you recorded somewhere else, for example in the
+  manuscript. Checks 4 to 6 tie the record to the chain, so a matching head
+  hash covers the events, which claims there are and their texts, which
+  evidence each claim has and in which role, and for each reviewed claim its
+  citation text and the notes and document hashes of its evidence.
+- A matching head hash does not cover the quote, the page and the paper
+  details of an evidence item, the notes of a claim that is not reviewed, or
+  the search records. `manifest.sha256` covers them, and it can be written
+  again. The output of `verify` says so.
+- The source PDFs are not in an export, so whether a quote is in its source is
+  not checked.
+
 ## Explicit v1.2 boundaries
 
 - Plain `<textarea>` editor remains; no rich-text editor migration.

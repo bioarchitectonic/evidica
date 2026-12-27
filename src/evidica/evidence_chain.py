@@ -16,6 +16,9 @@ from .manuscript import (ManuscriptStore, RevisionConflict, append_evidence_even
                          body_sha256, canonical_json, inline_citation)
 from .stages.cite import cite
 
+EXPORT_FORMAT = "evidica-evidence-chain-v1"
+EXPORT_JSON = "evidence-chain.json"
+EXPORT_MANIFEST = "manifest.sha256"
 EVIDENCE_ROLES = (
     "Direct support",
     "Background",
@@ -27,6 +30,27 @@ EVIDENCE_ROLES = (
 )
 ACTOR_ROLES = ("Author", "Coauthor", "Reviewer", "Curator")
 GROUP_STATUSES = ("draft", "reviewed", "needs_review", "archived")
+
+
+def chain_errors(events) -> tuple[list[dict], str]:
+    """Recompute the hash chain over events in chain order.
+
+    Returns the errors and the head hash. The one place this rule is checked:
+    the store and `evidica verify` both call it."""
+    previous = ""
+    errors = []
+    for index, event in enumerate(events):
+        expected = hashlib.sha256(
+            (previous + str(event["event_json"])).encode("utf-8")
+        ).hexdigest()
+        if str(event["previous_event_hash"]) != previous:
+            errors.append({"index": index, "id": event["id"],
+                           "error": "previous_hash_mismatch"})
+        if str(event["event_hash"]) != expected:
+            errors.append({"index": index, "id": event["id"],
+                           "error": "event_hash_mismatch"})
+        previous = str(event["event_hash"])
+    return errors, previous
 
 
 class EvidenceChainError(ValueError):
@@ -855,40 +879,37 @@ class EvidenceChainStore:
                 (manuscript_id,)).fetchall()
         return [dict(row) for row in rows]
 
-    def verify_audit(self, manuscript_id: str = "main") -> dict:
-        with self.manuscripts.conn() as c:
-            rows = c.execute(
-                """SELECT * FROM evidence_events WHERE manuscript_id=?
-                   ORDER BY created_at,id""", (manuscript_id,)).fetchall()
-        previous = ""
-        errors = []
-        for index, row in enumerate(rows):
-            expected = hashlib.sha256(
-                (previous + str(row["event_json"])).encode("utf-8")
-            ).hexdigest()
-            if str(row["previous_event_hash"]) != previous:
-                errors.append({"index": index, "id": row["id"],
-                               "error": "previous_hash_mismatch"})
-            if str(row["event_hash"]) != expected:
-                errors.append({"index": index, "id": row["id"],
-                               "error": "event_hash_mismatch"})
-            previous = str(row["event_hash"])
+    def verify_audit(self, manuscript_id: str = "main",
+                     events: list[dict] | None = None) -> dict:
+        if events is None:
+            events = self.events(manuscript_id)
+        errors, head = chain_errors(events)
         return {"manuscript_id": manuscript_id, "valid": not errors,
-                "event_count": len(rows), "head_hash": previous,
+                "event_count": len(events), "head_hash": head,
                 "errors": errors, "verification": "tamper-evident"}
 
     def export_data(self, *, manuscript_id: str = "main",
                     current_hashes: dict[str, str] | None = None) -> dict:
-        manuscript = self.manuscripts.get(manuscript_id)
-        groups = self.list_groups(manuscript_id=manuscript_id,
-                                  include_archived=True,
-                                  current_hashes=current_hashes)
+        # The parts of an export are separate reads. If an event was written
+        # while they ran, read again: the groups have to be the ones these
+        # events describe, or the export would not verify.
+        while True:
+            events = self.events(manuscript_id)
+            manuscript = self.manuscripts.get(manuscript_id)
+            groups = self.list_groups(manuscript_id=manuscript_id,
+                                      include_archived=True,
+                                      current_hashes=current_hashes)
+            unassigned = self.legacy_unassigned(manuscript_id)
+            search_runs = self.search_runs(manuscript_id)
+            if len(self.events(manuscript_id)) == len(events):
+                break
         incomplete = [group["id"] for group in groups
                       if group["effective_status"] != "reviewed"]
-        audit = self.verify_audit(manuscript_id)
+        # From the list that is exported, so the audit block describes these events.
+        audit = self.verify_audit(manuscript_id, events)
         complete = bool(groups) and not incomplete and audit["valid"]
         return {
-            "format": "evidica-evidence-chain-v1",
+            "format": EXPORT_FORMAT,
             "generator": {"name": "Evidica", "version": __version__},
             "generated_at": time.time(),
             "verification_status": "complete" if complete else "incomplete",
@@ -897,9 +918,9 @@ class EvidenceChainStore:
                            ("id", "title", "body", "citation_style", "revision",
                             "created_at", "updated_at")},
             "groups": groups,
-            "unassigned_evidence": self.legacy_unassigned(manuscript_id),
-            "search_runs": self.search_runs(manuscript_id),
-            "events": self.events(manuscript_id),
+            "unassigned_evidence": unassigned,
+            "search_runs": search_runs,
+            "events": events,
             "audit": audit,
         }
 
@@ -994,15 +1015,14 @@ def evidence_chain_pdf(data: dict, font_path: str | Path | None = None) -> bytes
 
 def evidence_chain_zip(data: dict, font_path: str | Path | None = None) -> bytes:
     files = {
-        "evidence-chain.json": (json.dumps(data, ensure_ascii=False, indent=2)
-                                 + "\n").encode("utf-8"),
+        EXPORT_JSON: (json.dumps(data, ensure_ascii=False, indent=2) + "\n").encode("utf-8"),
         "evidence-chain.md": evidence_chain_markdown(data).encode("utf-8"),
         "evidence-chain.pdf": evidence_chain_pdf(data, font_path),
     }
     manifest = "".join(
         f"{hashlib.sha256(payload).hexdigest()}  {name}\n"
         for name, payload in files.items())
-    files["manifest.sha256"] = manifest.encode("utf-8")
+    files[EXPORT_MANIFEST] = manifest.encode("utf-8")
     output = io.BytesIO()
     with zipfile.ZipFile(output, "w", zipfile.ZIP_DEFLATED) as archive:
         for name, payload in files.items():
