@@ -65,6 +65,10 @@ judgment is the user's; Evidica only records the trace.
 
 ![Evidence Chain report of the synthetic demo: claims with their evidence, the sources, and the decision history](docs/img/evidence-chain-report.png)
 
+*Evidence Chain report, exported as PDF: each claim with the passages a person
+chose for it, the sources, and every decision with its hash. The data is a
+synthetic sample.*
+
 ## Install and run
 
 Evidica is not on PyPI yet. Install it from a clone.
