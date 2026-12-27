@@ -101,12 +101,13 @@ def report_view(data: dict) -> dict:
                         "role": str(event.get("actor_role") or ""),
                         "hash": str(event.get("event_hash") or "")[:10]})
     audit, writer = data["audit"], data.get("generator")
-    reviewed = sum(claim["status"] == "reviewed" for claim in claims)
+    active = [claim for claim in claims if claim["status"] != "archived"]
+    reviewed = sum(claim["status"] == "reviewed" for claim in active)
     return {
         "title": data["manuscript"].get("title") or "Untitled manuscript",
         "exported": _when(data["generated_at"]) + " UTC",
         "complete": data["verification_status"] == "complete",
-        "reviewed": f"{reviewed} of {len(claims)} claims reviewed",
+        "reviewed": f"{reviewed} of {len(active)} claims reviewed",
         "events": f"{audit['event_count']} events",
         "chain": "chain valid" if audit["valid"] else "chain NOT valid",
         "writer": f"{writer['name']} {writer['version']}" if writer else "not recorded",

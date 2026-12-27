@@ -169,7 +169,8 @@ Exports include claims, statuses, exact quotes, roles, notes, actor labels,
 pages/citations, compact search/dedup provenance, and event history. They
 exclude provider raw payloads, source PDFs, page images, API credentials, and
 secrets. Draft or warning-state exports are allowed but marked
-`verification_status: incomplete`.
+`verification_status: incomplete`. An archived claim is listed and does not
+count: an export is complete when every claim that is not archived is reviewed.
 
 ## Verifying an export
 

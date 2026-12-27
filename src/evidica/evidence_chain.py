@@ -904,11 +904,13 @@ class EvidenceChainStore:
             search_runs = self.search_runs(manuscript_id)
             if len(self.events(manuscript_id)) == len(events):
                 break
-        incomplete = [group["id"] for group in groups
+        # An archived claim is set aside: it counts neither for nor against.
+        active = [group for group in groups if group["archived_at"] is None]
+        incomplete = [group["id"] for group in active
                       if group["effective_status"] != "reviewed"]
         # From the list that is exported, so the audit block describes these events.
         audit = self.verify_audit(manuscript_id, events)
-        complete = bool(groups) and not incomplete and audit["valid"]
+        complete = bool(active) and not incomplete and audit["valid"]
         return {
             "format": EXPORT_FORMAT,
             "generator": {"name": "Evidica", "version": __version__},

@@ -16,6 +16,7 @@ from evidica.evidence_chain import (EvidenceChainConflict, EvidenceChainStore,
                                     evidence_chain_zip)
 from evidica.manuscript import ManuscriptStore
 from evidica.models import Paper
+from evidica.report import report_view
 
 
 def _ready_store(tmp_path, body="This exact claim is supported by local evidence."):
@@ -418,6 +419,30 @@ def test_export_reads_its_groups_and_events_in_step(tmp_path):
     assert [event["event_type"] for event in data["events"]] == [
         "group_created", "group_updated"]
     assert data["audit"]["event_count"] == 2
+
+
+def test_an_archived_claim_does_not_make_an_export_incomplete(tmp_path):
+    first, second = "The first claim is supported by local evidence.", "A claim set aside."
+    manuscripts = ManuscriptStore(tmp_path / "manuscripts.db")
+    draft = manuscripts.save(title="Chain draft", body=first + " " + second, expected_revision=0)
+    chain = EvidenceChainStore(manuscripts)
+    kept = chain.create_group(start=0, end=len(first), expected_revision=draft["revision"])
+    aside = chain.create_group(start=len(first) + 1, end=len(first) + 1 + len(second),
+                               expected_revision=draft["revision"])
+    _attach(manuscripts, chain, kept)
+    hashes = {"123": "a" * 64}
+    chain.review(kept["id"], expected_revision=manuscripts.get()["revision"],
+                 current_hashes=hashes)
+    assert chain.export_data(current_hashes=hashes)["verification_status"] == "incomplete"
+    chain.update_group(aside["id"], expected_revision=manuscripts.get()["revision"],
+                       archived=True)
+    data = chain.export_data(current_hashes=hashes)
+    assert (data["verification_status"], data["incomplete_groups"]) == ("complete", [])
+    assert len(data["groups"]) == 2 and report_view(data)["reviewed"] == "1 of 1 claims reviewed"
+    # With nothing but archived claims there is nothing to call complete.
+    chain.update_group(kept["id"], expected_revision=manuscripts.get()["revision"],
+                       archived=True)
+    assert chain.export_data(current_hashes=hashes)["verification_status"] == "incomplete"
 
 
 def test_the_pdf_font_is_a_static_file():
