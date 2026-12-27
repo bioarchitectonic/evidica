@@ -55,3 +55,7 @@ path = "src/evidica/__init__.py"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/evidica"]
+
+[tool.ruff.lint]
+# Correctness rules only (syntax errors, undefined names and the like), no style.
+select = ["E9", "F63", "F7", "F82"]

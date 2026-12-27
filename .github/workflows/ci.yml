@@ -1,0 +1,69 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    # Windows is not a supported platform yet: its job reports and does not block.
+    continue-on-error: ${{ matrix.os == 'windows-latest' }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        python: ["3.11", "3.12", "3.13", "3.14", "3.15"]
+        include:
+          # Before Python 3.13 the Windows clock moves in steps of about 16 ms,
+          # the case the audit chain's order has to hold in.
+          - os: windows-latest
+            python: "3.11"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install -r requirements.txt -r requirements-dev.txt
+      - run: python -m pytest -q
+
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # The rules are in pyproject.toml: correctness only, no style.
+      - run: pipx run ruff check .
+
+  package:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - run: python -m pip install build
+      - run: python -m build
+      - name: The wheel holds the page, the methods list and the nine font files
+        run: |
+          python - <<'PY'
+          import glob, zipfile
+          names = zipfile.ZipFile(glob.glob("dist/*.whl")[0]).namelist()
+          assert "evidica/web/index.html" in names
+          assert "evidica/stats_methods.json" in names
+          assert sum(n.startswith("evidica/assets/fonts/") for n in names) == 9
+          PY
+      - name: The wheel installs and runs in a fresh environment
+        run: |
+          python -m venv fresh
+          fresh/bin/python -m pip install dist/*.whl
+          fresh/bin/evidica --help
+          fresh/bin/python -c "import evidica; print(evidica.__version__)"
