@@ -52,14 +52,14 @@ jobs:
           python-version: "3.11"
       - run: python -m pip install build
       - run: python -m build
-      - name: The wheel holds the page, the methods list and the nine font files
+      - name: The wheel holds the page, the methods list and the ten font files
         run: |
           python - <<'PY'
           import glob, zipfile
           names = zipfile.ZipFile(glob.glob("dist/*.whl")[0]).namelist()
           assert "evidica/web/index.html" in names
           assert "evidica/stats_methods.json" in names
-          assert sum(n.startswith("evidica/assets/fonts/") for n in names) == 9
+          assert sum(n.startswith("evidica/assets/fonts/") for n in names) == 10
           PY
       - name: The wheel installs and runs in a fresh environment
         run: |

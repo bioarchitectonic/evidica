@@ -147,11 +147,19 @@ From 1.2.6, `evidence-chain.json` also carries:
 The format name stays `evidica-evidence-chain-v1`, because these changes only
 add fields. An export from an earlier version has none of the three.
 
-The PDF uses bundled Noto Sans KR under SIL OFL 1.1. Exports include claims,
-statuses, exact quotes, roles, notes, actor labels, pages/citations, compact
-search/dedup provenance, and event history. They exclude provider raw payloads,
-source PDFs, page images, API credentials, and secrets. Draft or warning-state
-exports are allowed but marked `verification_status: incomplete`.
+The PDF and the Markdown report show the same content in the same order: a
+summary (export time, completeness, number of events, the version that wrote
+the export, the head hash and the command that checks the export), the claims
+with their evidence, the sources, and the decision history with times and hash
+prefixes. The PDF is set in bundled Inter, IBM Plex Mono and Noto Sans KR, all
+under SIL OFL 1.1. A character the Latin font lacks, Korean for one, is set in
+Noto Sans KR.
+
+Exports include claims, statuses, exact quotes, roles, notes, actor labels,
+pages/citations, compact search/dedup provenance, and event history. They
+exclude provider raw payloads, source PDFs, page images, API credentials, and
+secrets. Draft or warning-state exports are allowed but marked
+`verification_status: incomplete`.
 
 ## Verifying an export
 

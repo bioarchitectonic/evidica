@@ -26,8 +26,8 @@ which are **not** covered by Evidica's license and keep their own terms.
 |------|---------|-----|
 | Noto Sans KR | SIL Open Font License 1.1 | Korean text in PDF exports |
 | Source Serif 4 | SIL Open Font License 1.1 | UI headings |
-| Inter | SIL Open Font License 1.1 | UI text |
-| IBM Plex Mono | SIL Open Font License 1.1 | UI numbers and code |
+| Inter | SIL Open Font License 1.1 | UI text; text of the Evidence Chain PDF |
+| IBM Plex Mono | SIL Open Font License 1.1 | UI numbers and code; hashes in the Evidence Chain PDF |
 
 The complete license of each font is bundled next to it in
 `src/evidica/assets/fonts/` (`OFL-NotoSansKR.txt`, `OFL-SourceSerif4.txt`,
@@ -45,6 +45,12 @@ Thin. The instance was made with fontTools 4.69.1,
 on a font opened with `recalcTimestamp=False`, and has SHA-256
 `a5de2fc691da377bda97300f151260362cdb606f8809e18904d3ebe251286f07`. It keeps
 the name Noto Sans KR and does not use the reserved font name of its license.
+
+`Inter-SemiBold.ttf` is made the same way from the bundled `Inter-Variable.ttf`
+(SHA-256 `29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031`),
+at `{"wght": 600, "opsz": 14}`, for the headings of the Evidence Chain PDF. It
+has SHA-256 `b5996a92e34bb74df9080bf429c33cbed0d3b911926659fcf8b8871ac15ca8a4`.
+The license of Inter reserves no font name.
 
 ## External services (used over the network; no code bundled)
 

@@ -14,6 +14,7 @@ from typing import Any
 from . import __version__
 from .manuscript import (ManuscriptStore, RevisionConflict, append_evidence_event,
                          body_sha256, canonical_json, inline_citation)
+from .report import evidence_chain_markdown, evidence_chain_pdf
 from .stages.cite import cite
 
 EXPORT_FORMAT = "evidica-evidence-chain-v1"
@@ -923,94 +924,6 @@ class EvidenceChainStore:
             "events": events,
             "audit": audit,
         }
-
-
-def evidence_chain_markdown(data: dict) -> str:
-    manuscript = data["manuscript"]
-    lines = [f"# Evidence Chain — {manuscript.get('title') or 'Untitled manuscript'}", "",
-             f"Verification: **{data['verification_status']}**",
-             f"Audit chain: **{'valid' if data['audit']['valid'] else 'invalid'}** "
-             f"({data['audit']['event_count']} events)", ""]
-    for group in data["groups"]:
-        claim = (group.get("claim") or {}).get("claim_text") or ""
-        lines.extend([f"## {group.get('label') or group['id']}", "",
-                      f"- Status: {group['effective_status']}",
-                      f"- Claim version: {group['current_version']}",
-                      f"- Claim: {claim}", ""])
-        for item in group.get("evidence", []):
-            paper = item.get("paper") or {}
-            lines.extend([
-                f"### {item['evidence_role']} — {paper.get('title') or item['source_id']}", "",
-                f"> {item.get('quote') or ''}", "",
-                f"Page: {item.get('page') or '—'} · Source: {item['source_id']} · "
-                f"File: {item.get('source_status')}",
-                f"Note: {item.get('note') or '—'}", "",
-            ])
-    lines.extend(["## Human decision history", ""])
-    for event in data.get("events", []):
-        payload = event.get("event") or {}
-        lines.append(f"- {payload.get('event_type', event.get('event_type'))} — "
-                     f"{event.get('actor_name')} ({event.get('actor_role')})")
-    return "\n".join(lines).rstrip() + "\n"
-
-
-def evidence_chain_pdf(data: dict, font_path: str | Path | None = None) -> bytes:
-    try:
-        from reportlab.lib.enums import TA_LEFT
-        from reportlab.lib.pagesizes import A4
-        from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
-        from reportlab.lib.units import mm
-        from reportlab.platypus import (PageBreak, Paragraph, SimpleDocTemplate,
-                                        Spacer)
-    except ImportError as exc:  # pragma: no cover - packaging guard
-        raise RuntimeError("PDF export requires reportlab.") from exc
-    from xml.sax.saxutils import escape
-    from .util import pdf_font
-
-    font_name = pdf_font(font_path)
-    styles = getSampleStyleSheet()
-    title = ParagraphStyle("EvidenceTitle", parent=styles["Title"],
-                           fontName=font_name, fontSize=20, leading=26,
-                           spaceAfter=10)
-    heading = ParagraphStyle("EvidenceHeading", parent=styles["Heading2"],
-                             fontName=font_name, fontSize=14, leading=19,
-                             spaceBefore=10, spaceAfter=6)
-    body = ParagraphStyle("EvidenceBody", parent=styles["BodyText"],
-                          fontName=font_name, fontSize=9.5, leading=15,
-                          alignment=TA_LEFT, spaceAfter=5)
-    quote = ParagraphStyle("EvidenceQuote", parent=body, leftIndent=10,
-                           borderColor="#D7C45A", borderWidth=1,
-                           borderPadding=6, spaceBefore=4, spaceAfter=8)
-    output = io.BytesIO()
-    doc = SimpleDocTemplate(output, pagesize=A4, rightMargin=18 * mm,
-                            leftMargin=18 * mm, topMargin=18 * mm,
-                            bottomMargin=18 * mm,
-                            title=f"Evidence Chain — {data['manuscript'].get('title')}")
-    story = [Paragraph(escape(f"Evidence Chain — {data['manuscript'].get('title') or 'Untitled manuscript'}"), title),
-             Paragraph(escape(f"Verification: {data['verification_status']} · Audit chain: "
-                              f"{'valid' if data['audit']['valid'] else 'invalid'}"), body),
-             Spacer(1, 4 * mm)]
-    for group in data["groups"]:
-        story.append(Paragraph(escape(group.get("label") or group["id"]), heading))
-        claim = (group.get("claim") or {}).get("claim_text") or ""
-        story.append(Paragraph(escape(f"Status: {group['effective_status']} · Claim v{group['current_version']}"), body))
-        story.append(Paragraph(escape(claim).replace("\n", "<br/>"), quote))
-        for item in group.get("evidence", []):
-            paper = item.get("paper") or {}
-            story.append(Paragraph(escape(
-                f"{item['evidence_role']} — {paper.get('title') or item['source_id']}"), body))
-            story.append(Paragraph(escape(item.get("quote") or "").replace("\n", "<br/>"), quote))
-            story.append(Paragraph(escape(
-                f"Page {item.get('page') or '—'} · {item['source_id']} · {item.get('source_status')} · "
-                f"Note: {item.get('note') or '—'}"), body))
-    story.extend([PageBreak(), Paragraph("Human decision history", heading)])
-    for event in data.get("events", []):
-        payload = event.get("event") or {}
-        story.append(Paragraph(escape(
-            f"{payload.get('event_type', event.get('event_type'))} — "
-            f"{event.get('actor_name')} ({event.get('actor_role')})"), body))
-    doc.build(story)
-    return output.getvalue()
 
 
 def evidence_chain_zip(data: dict, font_path: str | Path | None = None) -> bytes:

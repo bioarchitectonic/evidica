@@ -17,6 +17,7 @@ from pathlib import Path
 
 from . import __version__
 from .evidence_chain import EVIDENCE_ROLES
+from .report import table_cell
 from .verify import load_export, printable, report_text, verify_export
 
 MANIFEST_FORMAT = "evidica-evidence-manifest"
@@ -314,7 +315,8 @@ def manifest_markdown(manifest: dict) -> str:
             source["title"].rstrip(".") + ".", source.get("journal")) if part)
         identifiers = ", ".join(f"{entry['scheme']} {entry['value']}"
                                 for entry in source["identifiers"])
-        lines.append(f"| {number[source['source_id']]} | {cite} | {identifiers} | "
+        lines.append(f"| {number[source['source_id']]} | {table_cell(cite)} | "
+                     f"{table_cell(identifiers)} | "
                      f"`{(source.get('document_sha256') or '')[:12]}` | "
                      f"{source.get('source_status_at_export', '')} |")
     lines += ["", "## Assistance", ""]
