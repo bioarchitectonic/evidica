@@ -378,7 +378,8 @@ def write_manifest(export: str | Path, sidecar: str | Path, out: str | Path, *,
                    "Choose another folder.")
     folder.mkdir(parents=True, exist_ok=True)
     for name, text in files.items():
-        (folder / name).write_text(text, encoding="utf-8")
+        # As bytes: text mode on Windows would change the line ends and with them the hashes.
+        (folder / name).write_bytes(text.encode("utf-8"))
     notes = sum(entry["path"].endswith(".note") for entry in manifest["redactions"])
     return say(
         0, f"Wrote {', '.join(files)} to {folder}",
