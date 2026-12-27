@@ -22,4 +22,4 @@ if [ "$need_setup" -eq 1 ]; then
 fi
 
 echo "Starting Evidica — your browser will open in a moment."
-exec ./.venv/bin/python -m evidica.cli serve
+PYTHONPATH=src exec ./.venv/bin/python -m evidica.cli serve

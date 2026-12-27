@@ -40,10 +40,10 @@ OUT = HERE / "out"
 # pre-set EVIDICA_WORK_DIR (to an EMPTY folder), the demo builds there so you
 # can afterwards open the same data in the app:
 #   EVIDICA_WORK_DIR=/tmp/evidica_demo python3 examples/evidence-chain-demo/make_mock_evidence_chain.py
-#   EVIDICA_WORK_DIR=/tmp/evidica_demo python3 -m evidica.cli serve
+#   EVIDICA_WORK_DIR=/tmp/evidica_demo PYTHONPATH=src python3 -m evidica.cli serve
 WORK = Path(os.environ.setdefault("EVIDICA_WORK_DIR",
                                   tempfile.mkdtemp(prefix="evidica_mock_")))
-sys.path.insert(0, str(APP_ROOT))
+sys.path.insert(0, str(APP_ROOT / "src"))
 
 from fastapi.testclient import TestClient          # noqa: E402
 from reportlab.lib.pagesizes import letter          # noqa: E402
@@ -382,7 +382,7 @@ def main() -> None:
     print(json.dumps(summary["groups"], indent=2))
     print(f"[demo] OK -> {OUT}")
     print(f"[demo] browse the same data in the app:\n"
-          f"       EVIDICA_WORK_DIR={WORK} python3 -m evidica.cli serve\n"
+          f"       EVIDICA_WORK_DIR={WORK} PYTHONPATH=src python3 -m evidica.cli serve\n"
           f"       then open the Synthesis tab.")
 
 

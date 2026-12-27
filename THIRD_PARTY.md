@@ -30,7 +30,7 @@ which are **not** covered by Evidica's license and keep their own terms.
 | IBM Plex Mono | SIL Open Font License 1.1 | UI numbers and code |
 
 The complete license of each font is bundled next to it in
-`evidica/assets/fonts/` (`OFL-NotoSansKR.txt`, `OFL-SourceSerif4.txt`,
+`src/evidica/assets/fonts/` (`OFL-NotoSansKR.txt`, `OFL-SourceSerif4.txt`,
 `OFL-Inter.txt`, `OFL-IBMPlexMono.txt`). The three UI fonts are unmodified
 files from the google/fonts repository (commit
 `47d54ca1ebb14fd864695f1d39dc734f39017c33`), renamed only on disk.

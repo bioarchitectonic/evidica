@@ -76,7 +76,7 @@ git clone https://github.com/bioarchitectonic/evidica.git
 cd evidica
 python3 -m venv .venv
 ./.venv/bin/python -m pip install -r requirements.txt
-./.venv/bin/python -m evidica.cli serve
+PYTHONPATH=src ./.venv/bin/python -m evidica.cli serve
 ```
 
 Evidica opens in your browser at `http://localhost:8000`. If port 8000 is in
@@ -98,7 +98,7 @@ real `evidica_work/` is never touched.
 ```bash
 ./.venv/bin/python -m pip install -r requirements-dev.txt
 EVIDICA_WORK_DIR=/tmp/evidica_demo ./.venv/bin/python examples/evidence-chain-demo/make_mock_evidence_chain.py
-EVIDICA_WORK_DIR=/tmp/evidica_demo ./.venv/bin/python -m evidica.cli serve
+EVIDICA_WORK_DIR=/tmp/evidica_demo PYTHONPATH=src ./.venv/bin/python -m evidica.cli serve
 ```
 
 Open the **Synthesis** tab: the Evidence Chain rail shows four claims
@@ -123,6 +123,9 @@ Values entered in the app's Settings are stored in
 `evidica_work/` folder are git-ignored; environment variables override it.
 
 ### Command line
+
+The package is in `src/`. From a clone, put `PYTHONPATH=src` in front of these
+commands, as above; the launch scripts set it for you.
 
 ```bash
 python -m evidica.cli search "hand hygiene adherence" --stream s1
@@ -245,8 +248,9 @@ written for the record and are not the clinical manuscript itself.
 
 - Packaging: `pyproject.toml`, `pip install evidica`, supported Python
   versions, continuous integration.
-- Split the two largest modules (`evidica/db.py`, `evidica/web/app.py`) and the
-  single-file UI into reviewable units; docstrings for the public functions.
+- Split the two largest modules (`src/evidica/db.py`, `src/evidica/web/app.py`)
+  and the single-file UI into reviewable units; docstrings for the public
+  functions.
 - Evidence Manifest tooling: `evidica manifest` (project an audit export into
   a manifest) and `evidica verify`, with a JSON Schema and test vectors.
 - A general user guide and a documentation site; CONTRIBUTING and

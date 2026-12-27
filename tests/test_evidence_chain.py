@@ -360,7 +360,7 @@ def test_audit_chain_keeps_its_order_when_two_requests_overlap(tmp_path):
 def test_export_zip_has_json_markdown_pdf_and_valid_manifest(tmp_path):
     manuscripts, chain, group = _ready_store(tmp_path, "한글 근거 문장은 정확한 출처와 연결됩니다.")
     data = chain.export_data(current_hashes={})
-    font = Path(__file__).parents[1] / "evidica" / "assets" / "fonts" / "NotoSansKR-Regular.ttf"
+    font = Path(__file__).parents[1] / "src" / "evidica" / "assets" / "fonts" / "NotoSansKR-Regular.ttf"
     payload = evidence_chain_zip(data, font)
     with zipfile.ZipFile(BytesIO(payload)) as archive:
         assert set(archive.namelist()) == {

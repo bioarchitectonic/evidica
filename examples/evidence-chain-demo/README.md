@@ -61,7 +61,7 @@ into an **empty** folder and serve from the same folder:
 
 ```bash
 EVIDICA_WORK_DIR=/tmp/evidica_demo python3 examples/evidence-chain-demo/make_mock_evidence_chain.py
-EVIDICA_WORK_DIR=/tmp/evidica_demo python3 -m evidica.cli serve
+EVIDICA_WORK_DIR=/tmp/evidica_demo PYTHONPATH=src python3 -m evidica.cli serve
 ```
 
 In the browser, open the **Synthesis** tab: the Evidence Chain rail shows the

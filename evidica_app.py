@@ -4,7 +4,7 @@ Runs the FastAPI/uvicorn server in a background thread and shows the UI in its
 own desktop window: no browser tab, no terminal. Close the window to quit.
 
     pip install pywebview        # on macOS this pulls pyobjc automatically
-    python evidica_app.py
+    PYTHONPATH=src python evidica_app.py
 
 Everything else is the same evidica package; this file only wraps it in a
 native window instead of opening a browser tab.

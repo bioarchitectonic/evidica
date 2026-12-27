@@ -16,4 +16,5 @@ if "%NEED_SETUP%"=="1" (
   .venv\Scripts\pip install --quiet -r requirements.txt
 )
 echo Starting Evidica -- your browser will open in a moment.
+set PYTHONPATH=src
 .venv\Scripts\python -m evidica.cli serve

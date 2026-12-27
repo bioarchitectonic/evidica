@@ -43,4 +43,4 @@ if [ "$need_setup" -eq 1 ]; then
 fi
 
 echo "Opening Evidica…  (close the window to quit)"
-exec ./.venv/bin/python evidica_app.py
+PYTHONPATH=src exec ./.venv/bin/python evidica_app.py

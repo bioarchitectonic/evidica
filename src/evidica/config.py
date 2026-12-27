@@ -10,15 +10,16 @@ from pathlib import Path
 import os
 
 # Working directory holding the database, downloaded PDFs, settings, backups.
-# A source checkout keeps it in an `evidica_work` folder *inside this app
-# folder*, so copying that folder hands off the whole install. An installed
-# copy lives in site-packages, which is not user data, so it uses ~/Evidica.
+# A source checkout (the package sits in `<checkout>/src/`) keeps it in an
+# `evidica_work` folder *inside the checkout*, so copying that folder hands off
+# the whole install. Any other copy is an installed one, and its folder (for
+# example site-packages) is not user data, so it uses ~/Evidica.
 # Override with EVIDICA_WORK_DIR to point somewhere else. Nothing is created at
 # import; each folder appears when something is first written to it.
 def _default_work_dir(pkg_dir: Path) -> Path:
-    if {"site-packages", "dist-packages"} & set(pkg_dir.parts):
-        return Path.home() / "Evidica"
-    return pkg_dir.parent / "evidica_work"
+    if pkg_dir.parent.name == "src":
+        return pkg_dir.parent.parent / "evidica_work"
+    return Path.home() / "Evidica"
 
 
 WORK_DIR = Path(os.environ.get("EVIDICA_WORK_DIR",

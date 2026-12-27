@@ -17,7 +17,7 @@ def test_inherited_evidica_db_is_left_alone(tmp_path):
     make = ("from evidica.db import Database; from evidica.models import Paper; "
             "from evidica import config; d = Database(config.DB_PATH); d.init(); "
             "d.upsert_paper(Paper(pmid='9990001', title='sentinel'))")
-    subprocess.run([sys.executable, "-c", make], cwd=root, env=env, check=True)
+    subprocess.run([sys.executable, "-c", make], cwd=root / "src", env=env, check=True)
 
     r = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider",
                         "tests/test_api.py::test_papers_endpoint"],
