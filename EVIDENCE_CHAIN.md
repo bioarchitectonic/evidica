@@ -1,6 +1,6 @@
 # Evidica — Evidence Chain contract
 
-Introduced in v1.2.0; current as of v1.2.4.
+Introduced in v1.2.0; current as of v1.2.6.
 
 Evidence Chain is a claim-centric provenance layer for the existing plain-text
 Manuscript editor. It does not generate claims or judge scientific truth. It

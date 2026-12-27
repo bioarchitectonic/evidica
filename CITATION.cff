@@ -6,8 +6,8 @@ authors:
   - family-names: Han
     given-names: Jeong-Pyo
     orcid: "https://orcid.org/0009-0002-6155-099X"
-version: 1.2.5
-date-released: "2026-10-17"
+version: 1.2.6
+date-released: "2026-12-28"
 doi: 10.5281/zenodo.22949795
 license: MIT
 repository-code: "https://github.com/bioarchitectonic/evidica"

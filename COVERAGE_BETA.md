@@ -1,6 +1,6 @@
 # Evidica — Open Coverage search contract
 
-Introduced in v1.1.1; current as of v1.2.4. This layer adds local federated
+Introduced in v1.1.1; current as of v1.2.6. This layer adds local federated
 search while preserving every earlier Manuscript, PDF, citation, archive, and
 triage reference.
 

@@ -10,4 +10,4 @@ Run them from the project folder:
     ./.venv/bin/python -m pytest
 
 They use a throwaway temporary database, so they never touch your real library
-in `~/Desktop/evidica_work`.
+in `evidica_work/`.

@@ -1,10 +1,12 @@
 # Evidica
 
+[![CI](https://github.com/bioarchitectonic/evidica/actions/workflows/ci.yml/badge.svg)](https://github.com/bioarchitectonic/evidica/actions/workflows/ci.yml)
+
 Evidica is a local literature-review workspace: search, screening, citations,
 and a manuscript editor in which every claim is tied to the exact passage a
 person chose, with that decision kept on record.
 
-![Synthesis tab with the Evidence Chain rail](docs/img/synthesis.png)
+![Synthesis tab with the Evidence Chain rail](https://raw.githubusercontent.com/bioarchitectonic/evidica/main/docs/img/synthesis.png)
 
 https://github.com/user-attachments/assets/95c75409-cfee-434e-a4e4-a9329c2948da
 
@@ -61,9 +63,9 @@ judgment is the user's; Evidica only records the trace.
   grouped by stream (BibTeX: a `.bib` file with unique keys) and a
   references-only `.csv` (stream, IDs, citation).
 
-![Library tab with a statistics reference card open](docs/img/library.png)
+![Library tab with a statistics reference card open](https://raw.githubusercontent.com/bioarchitectonic/evidica/main/docs/img/library.png)
 
-![Evidence Chain report of the synthetic demo: claims with their evidence, the sources, and the decision history](docs/img/evidence-chain-report.png)
+![Evidence Chain report of the synthetic demo: claims with their evidence, the sources, and the decision history](https://raw.githubusercontent.com/bioarchitectonic/evidica/main/docs/img/evidence-chain-report.png)
 
 *Evidence Chain report, exported as PDF: each claim with the passages a person
 chose for it, the sources, and every decision with its hash. The data is a
@@ -71,15 +73,21 @@ synthetic sample.*
 
 ## Install and run
 
-Evidica is not on PyPI yet. Install it from a clone.
-
-The `main` branch holds the development version, `1.2.6.dev0`, described at
-the top of [`CHANGELOG.md`](CHANGELOG.md). For the latest release, run
-`git checkout v1.2.5` after cloning and follow the README of that version.
-
 Evidica needs Python 3.11 or newer and is tested on macOS and Linux. The
-native-window launcher needs Python 3.11 to 3.13. A Windows launcher is
-included but is not regularly tested.
+native-window launcher needs Python 3.11 to 3.13. The repository also includes
+a Windows launcher, which is not regularly tested.
+
+```bash
+python3 -m venv evidica-env
+./evidica-env/bin/python -m pip install evidica
+./evidica-env/bin/evidica serve
+```
+
+Evidica opens in your browser at `http://localhost:8000`. If port 8000 is in
+use, it picks the next free port. A copy installed this way keeps its data in
+`~/Evidica`.
+
+To run it from a clone instead, with the tested versions of what it needs:
 
 ```bash
 git clone https://github.com/bioarchitectonic/evidica.git
@@ -90,14 +98,10 @@ python3 -m venv .venv
 ./.venv/bin/evidica serve
 ```
 
-Evidica opens in your browser at `http://localhost:8000`. If port 8000 is in
-use, it picks the next free port.
-
 With `-e` the clone stays the place Evidica runs from, and your data is kept
-in `evidica_work/` inside it. A copy installed without `-e` keeps its data in
-`~/Evidica` instead.
+in `evidica_work/` inside it.
 
-Without a terminal:
+Without a terminal, from a clone:
 
 - **macOS**: double-click `start_mac.command` (first run sets up the
   environment, about a minute). `start_mac_app.command` opens the same app in
@@ -107,8 +111,8 @@ Without a terminal:
 ### Try it with the synthetic demo
 
 The repository ships a fully synthetic example (fabricated papers, PDFs, and
-manuscript). Build it into an empty folder and serve from that folder; your
-real `evidica_work/` is never touched.
+manuscript). In a clone, build it into an empty folder and serve from that
+folder; your real `evidica_work/` is never touched.
 
 ```bash
 ./.venv/bin/python -m pip install -r requirements-dev.txt
@@ -118,7 +122,7 @@ EVIDICA_WORK_DIR=/tmp/evidica_demo ./.venv/bin/evidica serve
 
 Open the **Synthesis** tab: the Evidence Chain rail shows four claims
 (reviewed 2 · draft 1 · needs_review 1). See
-[`examples/evidence-chain-demo/`](examples/evidence-chain-demo/) for what each
+[`examples/evidence-chain-demo/`](https://github.com/bioarchitectonic/evidica/tree/main/examples/evidence-chain-demo) for what each
 one demonstrates.
 
 ### Settings (optional)
@@ -133,10 +137,10 @@ export EVIDICA_WORK_DIR="$HOME/Desktop/evidica_work"
 export EVIDICA_OBSIDIAN="$HOME/path/to/your-vault" # for triage sync
 ```
 
-Values entered in the app's Settings are stored in
-`evidica_work/evidica_settings.json` (file mode 600 on macOS and Linux). That
-file and the whole `evidica_work/` folder are git-ignored; environment
-variables override it.
+Values entered in the app's Settings are stored in `evidica_settings.json` in
+the work folder (file mode 600 on macOS and Linux), and environment variables
+override them. In a clone the work folder is `evidica_work/`, which is
+git-ignored.
 
 ### Command line
 
@@ -148,8 +152,15 @@ evidica status
 evidica serve
 ```
 
-An exported Evidence Chain can be turned into an Evidence Manifest, a record
-for other people that holds no manuscript and no source text:
+An exported Evidence Chain can be checked from its files alone, on a computer
+that has never held the project:
+
+```bash
+evidica verify evidence-chain.zip
+```
+
+It can also be turned into an Evidence Manifest, a record for other people
+that holds no manuscript and no source text:
 
 ```bash
 evidica manifest evidence-chain.zip --with project.json --out manifest/
@@ -158,7 +169,7 @@ evidica manifest evidence-chain.zip --with project.json --out manifest-with-note
 
 The first form leaves the evidence notes out and says so in the manifest. The
 second one releases them. The `--with` file is described under "From an export
-to an Evidence Manifest" in [`EVIDENCE_CHAIN.md`](EVIDENCE_CHAIN.md).
+to an Evidence Manifest" in [`EVIDENCE_CHAIN.md`](https://github.com/bioarchitectonic/evidica/blob/main/EVIDENCE_CHAIN.md).
 
 ## Coverage boundaries
 
@@ -172,7 +183,7 @@ Provider relevance ranks are preserved in Search History and are never blended
 into one invented score. Exact PMID, normalized DOI, and provider-native IDs
 can collapse automatically; title/author/year similarity only creates a human
 review candidate. Repeated appearances remain attached to every originating
-run until that review is resolved. See [`COVERAGE_BETA.md`](COVERAGE_BETA.md)
+run until that review is resolved. See [`COVERAGE_BETA.md`](https://github.com/bioarchitectonic/evidica/blob/main/COVERAGE_BETA.md)
 for the data and audit contract.
 
 ## Evidence Chain
@@ -189,9 +200,11 @@ has a classified role. The append-only event ledger is SHA-256 hash-linked and
 **tamper-evident**, not an authentication or tamper-proof security system.
 
 **Export audit** produces a ZIP with JSON, Markdown, a Korean-capable PDF, a
-web page that checks its own copy of the record, and a SHA-256 manifest. Provider raw payloads and source PDFs are intentionally
-excluded. See [`EVIDENCE_CHAIN.md`](EVIDENCE_CHAIN.md) for the schema, API,
-and audit contract.
+web page that checks its own copy of the record, and a SHA-256 manifest.
+Provider raw payloads and source PDFs are intentionally excluded.
+`evidica verify` checks such an export from its files alone. See
+[`EVIDENCE_CHAIN.md`](https://github.com/bioarchitectonic/evidica/blob/main/EVIDENCE_CHAIN.md) for the schema, API, and audit
+contract.
 
 ## Manual PDF → evidence workflow
 
@@ -218,8 +231,9 @@ offers a user-approved **Link**; it never links by title guesswork.
 ## Data and network
 
 Your Library, manuscript drafts, passage index, and PDFs stay in the work
-folder on your machine (`evidica_work/` by default): `evidica.db`,
-`evidica_manuscripts.db`, and the rebuildable `evidica_index.db`.
+folder on your machine (`~/Evidica` for an installed copy, `evidica_work/` in
+a clone): `evidica.db`, `evidica_manuscripts.db`, and the rebuildable
+`evidica_index.db`.
 
 There is no language model inside Evidica, no telemetry, and no account.
 Network requests go only to:
@@ -260,10 +274,15 @@ tasks, and Fable 5 for the final audits; the developer documented each feature
 while running the real literature review. For 1.2.5, the developer set the
 scope and reviewed each change as a separate patch; Claude (Opus 5.5)
 implemented and tested the patches, Fable 5.1 reviewed the release checks, and
-the developer ran the build locally before publishing.
+the developer ran the build locally before publishing. For 1.2.6, the
+developer went back and forth on ideas with Claude (Fable 5.2). The refinement
+of the Evidence Chain started from the developer's idea, Fable 5.2 extended
+it, and the developer made the final decisions. Fable 5.2 implemented and
+tested the patches, and separate Fable 5.2 sessions that had no part in
+writing the code reviewed the parts that check an export.
 
 Human review: every increment was reviewed and revised by the developer before
-the next one, the test suite runs on every build (240 tests at 1.2.5), a
+the next one, the test suite runs on every build (326 tests at 1.2.6), a
 simplification audit preceded this release, each UI flow was tested by hand,
 and the app was used on the developer's own literature review. The real-use
 record on Zenodo was produced from that corpus; its claim sentences were
@@ -271,13 +290,9 @@ written for the record and are not the clinical manuscript itself.
 
 ## Roadmap
 
-- Packaging: a release on PyPI (`pip install evidica`) and continuous
-  integration.
 - Split the two largest modules (`src/evidica/db.py`, `src/evidica/web/app.py`)
   and the single-file UI into reviewable units; docstrings for the public
   functions.
-- Evidence Manifest tooling: `evidica manifest` (project an audit export into
-  a manifest) and `evidica verify`, with a JSON Schema and test vectors.
 - A general user guide and a documentation site; CONTRIBUTING and
   CODE_OF_CONDUCT.
 
@@ -286,12 +301,12 @@ written for the record and are not the clinical manuscript itself.
 Evidica was developed privately from May to September 2026. Version 1.2.4 is
 the first public release. Its application logic is unchanged from the last
 private build (1.2.3); the release adds the MIT license, public documentation,
-a test-isolation fix, and one CSS fix. See [`HISTORY.md`](HISTORY.md).
-Changes since then are listed in [`CHANGELOG.md`](CHANGELOG.md).
+a test-isolation fix, and one CSS fix. See [`HISTORY.md`](https://github.com/bioarchitectonic/evidica/blob/main/HISTORY.md).
+Changes since then are listed in [`CHANGELOG.md`](https://github.com/bioarchitectonic/evidica/blob/main/CHANGELOG.md).
 
 ## How to cite
 
-See [`CITATION.cff`](CITATION.cff). To cite Evidica, use the DOI that covers
+See [`CITATION.cff`](https://github.com/bioarchitectonic/evidica/blob/main/CITATION.cff). To cite Evidica, use the DOI that covers
 all versions; it always resolves to the latest release:
 
 - Han, J.-P. (2026). *Evidica: a local literature-review workspace with
@@ -307,10 +322,10 @@ used. The record format Evidica exports to is published separately:
 
 ## License
 
-MIT. See [`LICENSE`](LICENSE). The Evidica name and logo are not covered by the
+MIT. See [`LICENSE`](https://github.com/bioarchitectonic/evidica/blob/main/LICENSE). The Evidica name and logo are not covered by the
 MIT license. Third-party components keep their own licenses; see
-[`THIRD_PARTY.md`](THIRD_PARTY.md).
+[`THIRD_PARTY.md`](https://github.com/bioarchitectonic/evidica/blob/main/THIRD_PARTY.md).
 
 One folder differs: the draft of the Evidence Manifest specification in
-[`docs/evidence-manifest/`](docs/evidence-manifest/) is under CC BY 4.0, as the
+[`docs/evidence-manifest/`](https://github.com/bioarchitectonic/evidica/tree/main/docs/evidence-manifest) is under CC BY 4.0, as the
 published version 0.1 is. Its JSON Schema and the code that uses it are MIT.

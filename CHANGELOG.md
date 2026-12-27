@@ -3,11 +3,7 @@
 Changes in each public release. The private development before 1.2.4 is
 summarised in [HISTORY.md](HISTORY.md).
 
-## 1.2.6 (in development)
-
-`main` holds version `1.2.6.dev0`. It is not a release: it has no tag, no
-archive on Zenodo and no package on PyPI, and it can still change. The latest
-release is 1.2.5. What `main` holds so far:
+## 1.2.6 (2026-12-28)
 
 ### Fixed
 
@@ -29,8 +25,8 @@ release is 1.2.5. What `main` holds so far:
 
 ### Added
 
-- `pyproject.toml`: Evidica installs with pip and has an `evidica` command.
-  `python -m evidica.cli` still works.
+- Evidica is on PyPI: `pip install evidica` installs it with an `evidica`
+  command. `python -m evidica.cli` still works.
 - The Evidence Chain export (`evidence-chain.json`) carries three more fields:
   `generator`, `search_runs` and `events[].event_json`, the exact text that was
   hashed for each event. The format name stays `evidica-evidence-chain-v1`.
@@ -59,7 +55,8 @@ release is 1.2.5. What `main` holds so far:
   `tests/fixtures/evidence_chain/`, that another implementation can run.
 - Continuous integration: the tests on Ubuntu and macOS with Python 3.11 to
   3.15, a build-and-install check, and the tests on Windows as a job that
-  reports without blocking.
+  reports without blocking. On Windows the mode of the settings file is not
+  checked, because Windows has no file mode 600.
 
 ### Changed
 
@@ -75,9 +72,9 @@ release is 1.2.5. What `main` holds so far:
 - An archived claim no longer makes an export incomplete. An export is
   complete when every claim that is not archived is reviewed, as the app
   already showed it.
-
-Still to come before 1.2.6 is released: a regenerated synthetic demo, and the
-release itself.
+- The synthetic demo is regenerated with 1.2.6. Its record holds all eight
+  kinds of event in 19 events, and its folder holds the PDF and the web page
+  of the export next to the JSON and the Markdown report.
 
 ## 1.2.5 (2026-10-17)
 
